@@ -5441,7 +5441,10 @@ function assurerAdminProtege() {
     COMPTES.unshift(Object.assign({}, ADMIN_PROTEGE, { activites: ADMIN_PROTEGE.activites.slice() }));
     return true;
   }
-  if (c.admin && c.responsable && c.protege) return false;
+  /* V4 : la 1re V4 avait créé ce compte sous le nom provisoire « MON_PRENOM » : il devient « Farid » (PIN et le reste inchangés) */
+  let modif = false;
+  if (c.nom === "MON_PRENOM") { c.nom = ADMIN_PROTEGE.nom; modif = true; }
+  if (c.admin && c.responsable && c.protege) return modif;
   c.admin = true; c.responsable = true; c.protege = true;
   return true;
 }
