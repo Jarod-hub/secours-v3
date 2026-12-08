@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Contrôle Matériel Secours (V3)</title>
+<title>Contrôle Matériel Secours (V4)</title>
 <!-- Application installable sur l'écran d'accueil (PWA) -->
 <meta name="theme-color" content="#0f2a52">
 <meta name="mobile-web-app-capable" content="yes">
@@ -225,6 +225,12 @@ input[type="text"], input[type="email"] { width: 100%; box-sizing: border-box; }
 .compte:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--navy); color: #ffffff; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; flex: none; }
 .compte.resp .avatar { background: var(--red); }
+/* V4 : rôle Administrateur (badge doré) */
+.compte.resp.admin .avatar, .compte.admin .avatar, .user-row.resp.admin .avatar, .user-row.admin .avatar { background: #b8860b; color: #ffffff; box-shadow: 0 0 0 2px #f2c94c; }
+.compte.admin { border-color: #d4a72c; }
+.badge-admin { display: inline-block; align-self: flex-start; background: #b8860b; color: #ffffff !important; font-size: .75rem !important; font-weight: 700; letter-spacing: .03em; border-radius: 999px; padding: 2px 10px; }
+.pin-protege { font-family: inherit; letter-spacing: normal; font-size: .85rem; color: var(--muted); }
+.note-protege { font-size: .8rem; color: var(--muted); font-style: italic; }
 .compte-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .compte-nom { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; }
 .compte-role { color: var(--muted); font-size: .9rem; }
@@ -666,7 +672,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
     <div class="logo" aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="logo-dome" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#d9f3ff"/><stop offset=".28" stop-color="#4fb3ff"/><stop offset=".62" stop-color="#1a6cff"/><stop offset="1" stop-color="#0a35b0"/></radialGradient><linearGradient id="logo-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9fc"/><stop offset=".45" stop-color="#cfd6e0"/><stop offset="1" stop-color="#8c97aa"/></linearGradient></defs><g stroke="#2f8bff" stroke-width="3.2" stroke-linecap="round"><path d="M4.5 33h6.5M53 33h6.5M7.5 19.5l5.6 3.6M56.5 19.5l-5.6 3.6M17 7.5l3.4 5.2M47 7.5l-3.4 5.2"/></g><path d="M14 45V31a18 18 0 0 1 36 0v14z" fill="url(#logo-dome)" stroke="#0a2f9e" stroke-width="1.2"/><path d="M14 39.5h36V45H14z" fill="#0a2f9e" opacity=".28"/><ellipse cx="24.5" cy="25" rx="3.6" ry="7.5" transform="rotate(24 24.5 25)" fill="#ffffff" opacity=".75"/><ellipse cx="38.5" cy="18.5" rx="2.2" ry="1.4" fill="#ffffff" opacity=".55"/><rect x="8" y="44" width="48" height="13" rx="3.5" fill="url(#logo-base)" stroke="#5f6b80" stroke-width="1.2"/><path d="M8.6 47.2h46.8" stroke="#ffffff" stroke-width="1.2" opacity=".8"/><path d="M29.8 45.9h4.4v2.6h2.6v4.4h-2.6v2.6h-4.4v-2.6h-2.6v-4.4h2.6z" fill="#ffffff" stroke="#5f6b80" stroke-width=".9" stroke-linejoin="round"/></svg>
     </div>
-    <h1>Contrôle Matériel Secours (V3)</h1>
+    <h1>Contrôle Matériel Secours (V4)</h1>
     <span class="net-badge" id="net-badge" role="status" aria-live="polite">En ligne</span>
     <span class="sync-badge" id="sync-badge" role="status" aria-live="polite" title="Sauvegarde partagée en ligne">Connexion…</span>
     <div class="user-bar" id="user-bar" hidden>
@@ -691,7 +697,6 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
       <h2>Qui fait le contrôle ?</h2>
       <p class="lead">Choisis ton compte, puis saisis ton code PIN à 4 chiffres.</p>
       <ul class="comptes" id="comptes"></ul>
-      <p class="demo-hint">(Codes démo : Karim = 1234 / Jérôme = 1111 / Kamel = 2222 / Youssef = 3333)</p>
       <div class="panel pin-panel" id="pin-panel" hidden>
         <h3 id="pin-titre">Code PIN</h3>
         <form id="form-pin" novalidate>
@@ -730,6 +735,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
             <select id="user-role-saisie">
               <option value="equipier">Équipier</option>
               <option value="responsable">Responsable matériel</option>
+              <option value="administrateur" id="option-role-admin" hidden disabled>Administrateur</option>
             </select>
           </div>
           <div>
@@ -739,7 +745,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
           <div class="acces-choix" id="acces-creation">
             <span class="field-label">Activités autorisées</span>
             <span id="cases-acces" style="display: contents"></span>
-            <span class="note-auto" id="acces-note" hidden>Un Responsable matériel a toujours accès à toutes les activités.</span>
+            <span class="note-auto" id="acces-note" hidden>Un Responsable matériel ou un Administrateur a toujours accès à toutes les activités.</span>
           </div>
           <button class="btn" type="submit">Créer</button>
         </form>
@@ -5358,7 +5364,10 @@ document.getElementById("reset-oui").addEventListener("click", () => {
   lotOuvert = null;
   try { localStorage.removeItem(CLE_COMPTES); localStorage.removeItem(CLE_EMAIL); } catch (e) {}
   emailInput.value = EMAIL_DEMO;
+  const proteges = COMPTES.filter(c => c.protege);
   COMPTES = copieComptesDemo();
+  /* V4 : le compte Administrateur protégé garde son code PIN actuel */
+  proteges.forEach(p => { const i = COMPTES.findIndex(c => c.id === p.id); if (i >= 0) COMPTES[i] = p; else COMPTES.unshift(p); });
   const encore = utilisateur && COMPTES.find(c => c.id === utilisateur.id);
   boxReset.hidden = true;
   if (!encore) { deconnecter(); return; }
@@ -5373,7 +5382,11 @@ document.getElementById("reset-oui").addEventListener("click", () => {
 
 /* ===== V2.1 : comptes fictifs, codes PIN et rôles =====
    Simulation dans le navigateur uniquement : ce n'est pas une vraie sécurité. */
+/* V4 : compte Administrateur protégé (jamais supprimable, rôle non modifiable), toujours présent */
+const ID_ADMIN_PROTEGE = "admin";
+const ADMIN_PROTEGE = { id: ID_ADMIN_PROTEGE, nom: "MON_PRENOM", responsable: true, admin: true, protege: true, pin: "9999", activites: ["police", "croix-rouge"] };
 const COMPTES_DEMO = [
+  ADMIN_PROTEGE,
   { id: "karim", nom: "Karim", responsable: true, pin: "1234", activites: ["police", "croix-rouge"] },
   { id: "jerome", nom: "Jérôme", responsable: false, pin: "1111", activites: ["police", "croix-rouge"] },
   { id: "kamel", nom: "Kamel", responsable: false, pin: "2222", activites: ["police"] },
@@ -5399,8 +5412,34 @@ let utilisateur = null;
 let lotEnAttente = null;
 let compteChoisi = null;
 
-function roleDe(c) { return c.responsable ? "Responsable matériel" : "Équipier"; }
+function roleDe(c) { return c.admin ? "Administrateur" : c.responsable ? "Responsable matériel" : "Équipier"; }
+/* V4 : rôle affiché en badge doré pour un Administrateur */
+function roleHtml(c) { return c.admin ? '<span class="badge-admin">Administrateur</span>' : roleDe(c); }
+function estAdmin() { return !!(utilisateur && utilisateur.admin); }
+/* V4 : un Responsable matériel ne peut ni voir le PIN, ni modifier, ni supprimer un compte Administrateur */
+function peutGererCompte(c) { return estResponsable() && (!c.admin || estAdmin()); }
+/* V4 : lecture d'un compte enregistré (localStorage ou Supabase), en gardant les propriétés admin / protege */
+function normaliserCompte(c) {
+  const o = { id: String(c.id), nom: String(c.nom), responsable: !!c.responsable, pin: String(c.pin),
+             activites: Array.isArray(c.activites) ? c.activites : [] };
+  if (c.admin) { o.admin = true; o.responsable = true; }
+  if (c.protege) o.protege = true;
+  return o;
+}
+/* V4 : ajoute le compte Administrateur protégé en 1re position s'il manque (sans toucher aux autres),
+   et lui rend ses droits s'il a été modifié ailleurs. Renvoie true si la liste a changé. */
+function assurerAdminProtege() {
+  const c = COMPTES.find(x => x.id === ID_ADMIN_PROTEGE);
+  if (!c) {
+    COMPTES.unshift(Object.assign({}, ADMIN_PROTEGE, { activites: ADMIN_PROTEGE.activites.slice() }));
+    return true;
+  }
+  if (c.admin && c.responsable && c.protege) return false;
+  c.admin = true; c.responsable = true; c.protege = true;
+  return true;
+}
 function droitsDe(c) {
+  if (c.admin) return "Tous les droits : matériel, contrôles, exports, paramètres et comptes. Accès : " + texteActivites(c) + ".";
   return (c.responsable
     ? "Gère le matériel et les utilisateurs."
     : "Consulte les lots, coche le matériel, valide les contrôles.") + " Accès : " + texteActivites(c) + ".";
@@ -5426,9 +5465,7 @@ function chargerComptes() {
     if (brut) {
       const liste = JSON.parse(brut);
       if (Array.isArray(liste) && liste.some(c => c && c.responsable)) {
-        COMPTES = liste.filter(c => c && c.id && c.nom && pinValide(String(c.pin)))
-          .map(c => ({ id: String(c.id), nom: String(c.nom), responsable: !!c.responsable, pin: String(c.pin),
-                       activites: Array.isArray(c.activites) ? c.activites : [] }));
+        COMPTES = liste.filter(c => c && c.id && c.nom && pinValide(String(c.pin))).map(normaliserCompte);
       }
     }
   } catch (e) { /* comptes illisibles : on garde la démo */ }
@@ -5462,6 +5499,7 @@ function chargerComptes() {
       });
       localStorage.setItem(m.cle, "1");
     });
+    if (assurerAdminProtege()) modif = true; // V4
     if (modif && localStorage.getItem(CLE_COMPTES)) sauverComptes();
   } catch (e) {}
 }
@@ -5527,11 +5565,11 @@ function rendreComptes() {
   ul.innerHTML = "";
   COMPTES.forEach(c => {
     const li = document.createElement("li");
-    li.innerHTML = `<button class="compte${c.responsable ? " resp" : ""}${compteChoisi === c ? " choisi" : ""}" type="button" id="compte-${c.id}">
+    li.innerHTML = `<button class="compte${c.responsable ? " resp" : ""}${c.admin ? " admin" : ""}${compteChoisi === c ? " choisi" : ""}" type="button" id="compte-${c.id}">
         <span class="avatar" aria-hidden="true"></span>
         <span class="compte-txt">
           <span class="compte-nom"></span>
-          <span class="compte-role">${roleDe(c)}</span>
+          <span class="compte-role">${roleHtml(c)}</span>
           <span class="compte-droits">${droitsDe(c)}</span>
         </span>
       </button>`;
@@ -5835,37 +5873,46 @@ document.getElementById("retour-liste-haut").addEventListener("click", () => {
 
 /* ----- Gérer les utilisateurs (Responsable matériel uniquement) ----- */
 const msgUser = document.getElementById("msg-user");
-function nbResponsables() { return COMPTES.filter(c => c.responsable).length; }
+/* le dernier Responsable matériel reste protégé comme avant (le compte Administrateur n'est pas compté) */
+function nbResponsables() { return COMPTES.filter(c => c.responsable && !c.admin).length; }
 
 function rendreUtilisateurs() {
   const ul = document.getElementById("liste-users");
   ul.innerHTML = "";
   COMPTES.forEach(c => {
     const li = document.createElement("li");
-    li.className = "user-row" + (c.responsable ? " resp" : "");
-    const dernierResp = c.responsable && nbResponsables() === 1;
+    li.className = "user-row" + (c.responsable ? " resp" : "") + (c.admin ? " admin" : "");
+    const dernierResp = c.responsable && !c.admin && nbResponsables() === 1;
+    /* V4 : compte Administrateur vu par un Responsable matériel : ni PIN, ni bouton ;
+       compte protégé : jamais de bouton de suppression */
+    const gerable = peutGererCompte(c);
+    const supprimable = gerable && !c.protege;
     li.innerHTML = `
       <span class="avatar" aria-hidden="true"></span>
-      <div class="user-info"><strong></strong><span>${roleDe(c)}</span>
+      <div class="user-info"><strong></strong><span>${roleHtml(c)}</span>
         <div class="user-acces">${activitesDe(c).length ? activitesDe(c).map(badgeActivite).join("") : '<span class="chip vide">Aucune activité</span>'}</div></div>
-      <span class="pin-actuel" title="Code PIN actuel"></span>
+      <span class="pin-actuel${gerable ? "" : " pin-protege"}" title="${gerable ? "Code PIN actuel" : "Code PIN protégé"}"></span>
       <div class="user-actions">
-        ${c.responsable ? "" : `<button class="btn secondary" type="button" id="modif-acces-${c.id}">Modifier les accès</button>`}
-        <button class="btn secondary" type="button" id="modif-pin-${c.id}">Modifier le PIN</button>
-        <button class="btn-suppr" type="button" id="suppr-user-${c.id}"${dernierResp ? " disabled" : ""}></button>
+        ${c.responsable || !gerable ? "" : `<button class="btn secondary" type="button" id="modif-acces-${c.id}">Modifier les accès</button>`}
+        ${gerable ? `<button class="btn secondary" type="button" id="modif-pin-${c.id}">Modifier le PIN</button>` : ""}
+        ${supprimable ? `<button class="btn-suppr" type="button" id="suppr-user-${c.id}"${dernierResp ? " disabled" : ""}></button>` : ""}
+        ${c.protege ? '<span class="note-protege">Compte protégé</span>' : ""}
       </div>`;
     li.querySelector(".avatar").textContent = initiales(c.nom);
     li.querySelector(".user-info strong").textContent = c.nom;
     if (utilisateur && c.id === utilisateur.id) li.querySelector(".user-info strong").insertAdjacentHTML("beforeend", '<span class="tag-moi">connecté</span>');
-    li.querySelector(".pin-actuel").textContent = c.pin;
+    li.querySelector(".pin-actuel").textContent = gerable ? c.pin : "•••• Protégé";
     const suppr = li.querySelector(".btn-suppr");
-    suppr.innerHTML = POUBELLE;
-    suppr.setAttribute("aria-label", "Supprimer " + c.nom);
-    suppr.title = dernierResp ? "Impossible : c'est le dernier Responsable matériel" : "Supprimer l'utilisateur";
-    li.querySelector("#modif-pin-" + c.id).addEventListener("click", () => ouvrirModifPin(li, c));
+    if (suppr) {
+      suppr.innerHTML = POUBELLE;
+      suppr.setAttribute("aria-label", "Supprimer " + c.nom);
+      suppr.title = dernierResp ? "Impossible : c'est le dernier Responsable matériel" : "Supprimer l'utilisateur";
+      suppr.addEventListener("click", () => demanderSuppressionUser(li, c));
+    }
+    const btnPin = li.querySelector("#modif-pin-" + c.id);
+    if (btnPin) btnPin.addEventListener("click", () => ouvrirModifPin(li, c));
     const btnAcces = li.querySelector("#modif-acces-" + c.id);
     if (btnAcces) btnAcces.addEventListener("click", () => ouvrirModifAcces(li, c));
-    suppr.addEventListener("click", () => demanderSuppressionUser(li, c));
     ul.appendChild(li);
   });
 }
@@ -5873,6 +5920,7 @@ function rendreUtilisateurs() {
 function fermerSousPanneaux() { document.querySelectorAll("#liste-users .user-sub").forEach(x => x.remove()); }
 
 function ouvrirModifPin(li, c) {
+  if (!peutGererCompte(c)) return; // V4
   fermerSousPanneaux();
   const box = document.createElement("form");
   box.className = "user-sub";
@@ -5892,6 +5940,7 @@ function ouvrirModifPin(li, c) {
   box.addEventListener("submit", e => {
     e.preventDefault();
     if (!estResponsable()) return;
+    if (!peutGererCompte(c)) return; // V4
     if (!pinValide(input.value)) { err.textContent = "Le code PIN doit contenir exactement 4 chiffres."; err.hidden = false; input.focus(); return; }
     c.pin = input.value;
     sauverComptes();
@@ -5903,6 +5952,7 @@ function ouvrirModifPin(li, c) {
 }
 
 function ouvrirModifAcces(li, c) {
+  if (!peutGererCompte(c) || c.responsable) return; // V4
   fermerSousPanneaux();
   const box = document.createElement("form");
   box.className = "user-sub";
@@ -5922,6 +5972,7 @@ function ouvrirModifAcces(li, c) {
     e.preventDefault();
     if (!estResponsable()) return;
     const choix = [...box.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value);
+    if (!peutGererCompte(c) || c.responsable) return; // V4
     if (!choix.length) { err.textContent = "Coche au moins une activité."; err.hidden = false; return; }
     c.activites = choix;
     sauverComptes();
@@ -5933,6 +5984,9 @@ function ouvrirModifAcces(li, c) {
 }
 
 function demanderSuppressionUser(li, c) {
+  /* V4 : le compte protégé n'est jamais supprimé ; un Responsable ne supprime pas un Administrateur */
+  if (c.protege) { afficherMsgUser("err", "Le compte de " + c.nom + " est protégé : il ne peut pas être supprimé."); return; }
+  if (!peutGererCompte(c)) return;
   if (c.responsable && nbResponsables() === 1) {
     afficherMsgUser("err", "Impossible de supprimer " + c.nom + " : c'est le dernier Responsable matériel.");
     return;
@@ -5947,8 +6001,8 @@ function demanderSuppressionUser(li, c) {
   const [oui, non] = box.querySelectorAll("button");
   non.addEventListener("click", () => box.remove());
   oui.addEventListener("click", () => {
-    if (!estResponsable() || (c.responsable && nbResponsables() === 1)) return;
-    COMPTES = COMPTES.filter(x => x !== c);
+    if (!estResponsable() || c.protege || !peutGererCompte(c) || (c.responsable && !c.admin && nbResponsables() === 1)) return;
+    COMPTES = COMPTES.filter(x => x !== c || x.protege);
     sauverComptes();
     if (utilisateur && c.id === utilisateur.id) { deconnecter(); return; }
     rendreUtilisateurs();
@@ -5971,7 +6025,11 @@ document.getElementById("form-user").addEventListener("submit", e => {
   if (!estResponsable()) return;
   const nomEl = document.getElementById("user-nom-saisie");
   const nom = nomEl.value.trim().replace(/\s+/g, " ");
-  const responsable = document.getElementById("user-role-saisie").value === "responsable";
+  const roleChoisi = document.getElementById("user-role-saisie").value;
+  /* V4 : seul un Administrateur peut créer un autre Administrateur */
+  if (roleChoisi === "administrateur" && !estAdmin()) { afficherMsgUser("err", "Seul un Administrateur peut créer un compte Administrateur."); return; }
+  const admin = roleChoisi === "administrateur";
+  const responsable = admin || roleChoisi === "responsable";
   const pin = userPinSaisie.value;
   const activites = responsable ? ACTIVITES.map(a => a.id)
     : ACTIVITES.map(a => a.id).filter(id => document.getElementById("acc-" + id).checked);
@@ -5980,6 +6038,7 @@ document.getElementById("form-user").addEventListener("submit", e => {
   if (!pinValide(pin)) { afficherMsgUser("err", "Le code PIN doit contenir exactement 4 chiffres."); userPinSaisie.focus(); return; }
   if (!activites.length) { afficherMsgUser("err", "Coche au moins une activité."); return; }
   const nouveau = { id: "u" + Date.now().toString(36), nom, responsable, pin, activites };
+  if (admin) nouveau.admin = true;
   COMPTES.push(nouveau);
   sauverComptes();
   nomEl.value = "";
@@ -5987,17 +6046,22 @@ document.getElementById("form-user").addEventListener("submit", e => {
   document.getElementById("user-role-saisie").value = "equipier";
   majCasesCreation(true);
   rendreUtilisateurs();
-  afficherMsgUser("ok", nom + " a été créé (" + (responsable ? "Responsable matériel" : "Équipier") + ", accès : " + texteActivites(nouveau) + ").");
+  afficherMsgUser("ok", nom + " a été créé (" + roleDe(nouveau) + ", accès : " + texteActivites(nouveau) + ").");
 });
 
 /* Cases d'accès du formulaire de création : cochées et bloquées pour un Responsable */
 function rendreCasesCreation() {
+  /* V4 : l'option « Administrateur » n'est proposée qu'à un Administrateur */
+  const optAdmin = document.getElementById("option-role-admin");
+  optAdmin.hidden = optAdmin.disabled = !estAdmin();
+  const selRole = document.getElementById("user-role-saisie");
+  if (!estAdmin() && selRole.value === "administrateur") selRole.value = "equipier";
   const zone = document.getElementById("cases-acces");
   zone.innerHTML = ACTIVITES.map(a => `<label class="case"><input type="checkbox" id="acc-${a.id}" value="${a.id}"> ${echapper(a.nom)}</label>`).join("");
   majCasesCreation(true);
 }
 function majCasesCreation(remettreDefaut) {
-  const resp = document.getElementById("user-role-saisie").value === "responsable";
+  const resp = document.getElementById("user-role-saisie").value !== "equipier";
   const defaut = ACTIVITES.some(a => a.id === "croix-rouge") ? "croix-rouge" : ACTIVITES[0].id;
   ACTIVITES.forEach(a => {
     const box = document.getElementById("acc-" + a.id);
@@ -7907,6 +7971,7 @@ function envoyerVersSupabase() {
 }
 /* Remplace l'état de l'appareil par celui reçu de Supabase, puis réaffiche l'écran courant */
 function appliquerEtatDistant(c) {
+  let adminAjoute = false;
   syncApplication = true;
   try {
     if (Array.isArray(c.activites)) {
@@ -7915,15 +7980,17 @@ function appliquerEtatDistant(c) {
     }
     if (Array.isArray(c.lots)) LOTS = importerLots(c.lots);
     if (Array.isArray(c.comptes) && c.comptes.some(x => x && x.responsable)) {
-      const comptes = c.comptes.filter(x => x && x.id && x.nom && pinValide(String(x.pin)))
-        .map(x => ({ id: String(x.id), nom: String(x.nom), responsable: !!x.responsable, pin: String(x.pin), activites: Array.isArray(x.activites) ? x.activites : [] }));
+      const comptes = c.comptes.filter(x => x && x.id && x.nom && pinValide(String(x.pin))).map(normaliserCompte);
       if (comptes.length) COMPTES = comptes;
     }
+    /* V4 : compte Administrateur protégé ajouté s'il manque dans la base partagée (puis renvoyé) */
+    adminAjoute = assurerAdminProtege();
     if (typeof c.email === "string") emailInput.value = c.email;
     sauverActivites(); sauver(); sauverComptes();
     try { localStorage.setItem(CLE_EMAIL, emailInput.value); } catch (e) {}
   } finally { syncApplication = false; }
   rafraichirApresSync();
+  if (adminAjoute) planifierSync();
 }
 function rafraichirApresSync() {
   if (utilisateur) {
