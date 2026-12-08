@@ -231,6 +231,12 @@ input[type="text"], input[type="email"] { width: 100%; box-sizing: border-box; }
 .badge-admin { display: inline-block; align-self: flex-start; background: #b8860b; color: #ffffff !important; font-size: .75rem !important; font-weight: 700; letter-spacing: .03em; border-radius: 999px; padding: 2px 10px; }
 .pin-protege { font-family: inherit; letter-spacing: normal; font-size: .85rem; color: var(--muted); }
 .note-protege { font-size: .8rem; color: var(--muted); font-style: italic; }
+.pin-zone { display: inline-flex; align-items: center; gap: 6px; }
+.pin-zone .btn-voir-pin { margin: 0; padding: 4px 10px; font-size: .8rem; border-style: solid; }
+.edit-compte { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) auto; gap: 10px 12px; align-items: end; width: 100%; }
+.edit-compte .acces-choix, .edit-compte .edit-actions, .edit-compte .msg { grid-column: 1 / -1; }
+.edit-compte .edit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 640px) { .edit-compte { grid-template-columns: minmax(0, 1fr); } }
 .compte-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .compte-nom { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; }
 .compte-role { color: var(--muted); font-size: .9rem; }
@@ -860,7 +866,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
           <p id="icone-apercu-txt">Icône apple-touch-icon.png (512 × 512 px) téléchargée. Si le téléchargement n'a pas démarré, appuie longuement sur l'image (ou clic droit) pour l'enregistrer sous ce nom.</p>
         </div>
         <div class="confirm-reset" id="confirm-reset" hidden>
-          <p>Effacer toutes tes modifications (cases, dates, remarques, articles, contrôles ajoutés et comptes créés) ? Les activités Police et Croix-Rouge et leurs 4 lots de départ sont restaurées (les activités créées sont supprimées) et seuls les 4 comptes de base sont conservés : Karim (1234), Jérôme (1111), Kamel (2222) et Youssef (3333).</p>
+          <p>Effacer toutes tes modifications (cases, dates, remarques, articles, contrôles ajoutés et comptes créés) ? Les activités Police et Croix-Rouge et leurs 4 lots de départ sont restaurées (les activités créées sont supprimées) et seuls les comptes de base sont conservés, dont le compte Administrateur protégé (avec son code PIN actuel). Les autres comptes créés sont supprimés.</p>
           <div class="actions">
             <button class="btn danger" type="button" id="reset-oui">Oui, réinitialiser</button>
             <button class="btn secondary" type="button" id="reset-non">Annuler</button>
@@ -5384,7 +5390,7 @@ document.getElementById("reset-oui").addEventListener("click", () => {
    Simulation dans le navigateur uniquement : ce n'est pas une vraie sécurité. */
 /* V4 : compte Administrateur protégé (jamais supprimable, rôle non modifiable), toujours présent */
 const ID_ADMIN_PROTEGE = "admin";
-const ADMIN_PROTEGE = { id: ID_ADMIN_PROTEGE, nom: "MON_PRENOM", responsable: true, admin: true, protege: true, pin: "9999", activites: ["police", "croix-rouge"] };
+const ADMIN_PROTEGE = { id: ID_ADMIN_PROTEGE, nom: "Farid", responsable: true, admin: true, protege: true, pin: "9999", activites: ["police", "croix-rouge"] };
 const COMPTES_DEMO = [
   ADMIN_PROTEGE,
   { id: "karim", nom: "Karim", responsable: true, pin: "1234", activites: ["police", "croix-rouge"] },
@@ -5426,10 +5432,11 @@ function normaliserCompte(c) {
   if (c.protege) o.protege = true;
   return o;
 }
-/* V4 : ajoute le compte Administrateur protégé en 1re position s'il manque (sans toucher aux autres),
+/* V4 : ajoute le compte Administrateur protégé (protege: true) en 1re position s'il manque (sans toucher aux autres),
    et lui rend ses droits s'il a été modifié ailleurs. Renvoie true si la liste a changé. */
 function assurerAdminProtege() {
-  const c = COMPTES.find(x => x.id === ID_ADMIN_PROTEGE);
+  /* reconnu par sa propriété interne protege: true (jamais par le prénom : Farid peut se renommer) */
+  const c = COMPTES.find(x => x.protege) || COMPTES.find(x => x.id === ID_ADMIN_PROTEGE);
   if (!c) {
     COMPTES.unshift(Object.assign({}, ADMIN_PROTEGE, { activites: ADMIN_PROTEGE.activites.slice() }));
     return true;
@@ -5570,7 +5577,6 @@ function rendreComptes() {
         <span class="compte-txt">
           <span class="compte-nom"></span>
           <span class="compte-role">${roleHtml(c)}</span>
-          <span class="compte-droits">${droitsDe(c)}</span>
         </span>
       </button>`;
     li.querySelector(".avatar").textContent = initiales(c.nom);
@@ -5891,17 +5897,30 @@ function rendreUtilisateurs() {
       <span class="avatar" aria-hidden="true"></span>
       <div class="user-info"><strong></strong><span>${roleHtml(c)}</span>
         <div class="user-acces">${activitesDe(c).length ? activitesDe(c).map(badgeActivite).join("") : '<span class="chip vide">Aucune activité</span>'}</div></div>
-      <span class="pin-actuel${gerable ? "" : " pin-protege"}" title="${gerable ? "Code PIN actuel" : "Code PIN protégé"}"></span>
+      <span class="pin-zone"><span class="pin-actuel${gerable ? "" : " pin-protege"}" title="${gerable ? "Code PIN (masqué)" : "Code PIN protégé"}"></span>${gerable ? `<button class="btn-mini btn-voir-pin" type="button" id="voir-pin-${c.id}" aria-pressed="false">Afficher</button>` : ""}</span>
       <div class="user-actions">
+        ${estAdmin() ? `<button class="btn secondary" type="button" id="modif-compte-${c.id}">Modifier</button>` : `
         ${c.responsable || !gerable ? "" : `<button class="btn secondary" type="button" id="modif-acces-${c.id}">Modifier les accès</button>`}
-        ${gerable ? `<button class="btn secondary" type="button" id="modif-pin-${c.id}">Modifier le PIN</button>` : ""}
+        ${gerable ? `<button class="btn secondary" type="button" id="modif-pin-${c.id}">Modifier le PIN</button>` : ""}`}
         ${supprimable ? `<button class="btn-suppr" type="button" id="suppr-user-${c.id}"${dernierResp ? " disabled" : ""}></button>` : ""}
         ${c.protege ? '<span class="note-protege">Compte protégé</span>' : ""}
       </div>`;
     li.querySelector(".avatar").textContent = initiales(c.nom);
     li.querySelector(".user-info strong").textContent = c.nom;
     if (utilisateur && c.id === utilisateur.id) li.querySelector(".user-info strong").insertAdjacentHTML("beforeend", '<span class="tag-moi">connecté</span>');
-    li.querySelector(".pin-actuel").textContent = gerable ? c.pin : "•••• Protégé";
+    /* V4 : tous les codes PIN sont masqués par défaut ; « Afficher » seulement pour un compte que l'on peut gérer */
+    const pinEl = li.querySelector(".pin-actuel");
+    pinEl.textContent = gerable ? "••••" : "•••• Protégé";
+    const voir = li.querySelector("#voir-pin-" + c.id);
+    if (voir) voir.addEventListener("click", () => {
+      if (!peutGererCompte(c)) return;
+      const visible = voir.getAttribute("aria-pressed") !== "true";
+      pinEl.textContent = visible ? c.pin : "••••";
+      voir.textContent = visible ? "Masquer" : "Afficher";
+      voir.setAttribute("aria-pressed", String(visible));
+    });
+    const btnCompte = li.querySelector("#modif-compte-" + c.id);
+    if (btnCompte) btnCompte.addEventListener("click", () => ouvrirModifCompte(li, c));
     const suppr = li.querySelector(".btn-suppr");
     if (suppr) {
       suppr.innerHTML = POUBELLE;
@@ -5918,6 +5937,98 @@ function rendreUtilisateurs() {
 }
 
 function fermerSousPanneaux() { document.querySelectorAll("#liste-users .user-sub").forEach(x => x.remove()); }
+
+/* V4 : édition complète d'un compte par un Administrateur (nom, PIN, rôle, accès).
+   Compte protégé : nom et PIN seulement (il reste Administrateur). */
+function ouvrirModifCompte(li, c) {
+  if (!estAdmin()) return;
+  fermerSousPanneaux();
+  const box = document.createElement("form");
+  box.className = "user-sub edit-compte";
+  box.noValidate = true;
+  const roleActuel = c.admin ? "administrateur" : c.responsable ? "responsable" : "equipier";
+  const acc = activitesDe(c);
+  box.innerHTML = `
+    <div>
+      <label class="field-label" for="edit-nom-${c.id}">Nom</label>
+      <input type="text" id="edit-nom-${c.id}" autocomplete="off">
+    </div>
+    <div>
+      <label class="field-label" for="edit-role-${c.id}">Rôle</label>
+      <select id="edit-role-${c.id}"${c.protege ? " disabled" : ""}>
+        <option value="equipier">Équipier</option>
+        <option value="responsable">Responsable matériel</option>
+        <option value="administrateur">Administrateur</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label" for="edit-pin-${c.id}">Code PIN</label>
+      <input type="text" class="pin-input" id="edit-pin-${c.id}" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000">
+    </div>
+    <div class="acces-choix">
+      <span class="field-label">Activités autorisées</span>
+      ${ACTIVITES.map(a => `<label class="case"><input type="checkbox" id="edit-acces-${c.id}-${a.id}" value="${a.id}"${acc.includes(a.id) ? " checked" : ""}> ${echapper(a.nom)}</label>`).join("")}
+      <span class="note-auto">Un Responsable matériel ou un Administrateur a toujours accès à toutes les activités.</span>
+    </div>
+    ${c.protege ? '<p class="note-protege" style="grid-column: 1 / -1; margin: 0">Compte protégé : il reste Administrateur et ne peut pas être supprimé.</p>' : ""}
+    <div class="edit-actions">
+      <button class="btn" type="submit">Enregistrer</button>
+      <button class="btn secondary" type="button">Annuler</button>
+    </div>
+    <p class="msg err" role="alert" hidden></p>`;
+  const nomEl = box.querySelector("#edit-nom-" + c.id);
+  const roleEl = box.querySelector("#edit-role-" + c.id);
+  const pinEl = box.querySelector("#edit-pin-" + c.id);
+  const err = box.querySelector(".msg");
+  const cases = [...box.querySelectorAll(".acces-choix input")];
+  const note = box.querySelector(".acces-choix .note-auto");
+  nomEl.value = c.nom;
+  pinEl.value = c.pin;
+  roleEl.value = roleActuel;
+  function majCases() {
+    const tous = roleEl.value !== "equipier";
+    cases.forEach(x => { x.disabled = tous; if (tous) x.checked = true; else x.checked = acc.includes(x.value); });
+    note.hidden = !tous;
+  }
+  majCases();
+  roleEl.addEventListener("change", majCases);
+  pinEl.addEventListener("input", () => { pinEl.value = pinEl.value.replace(/\D/g, "").slice(0, 4); err.hidden = true; });
+  nomEl.addEventListener("input", () => { err.hidden = true; });
+  box.querySelector(".edit-actions button[type=button]").addEventListener("click", () => box.remove());
+  box.addEventListener("submit", e => {
+    e.preventDefault();
+    if (!estAdmin()) return;
+    const nom = nomEl.value.trim().replace(/\s+/g, " ");
+    const role = c.protege ? "administrateur" : roleEl.value;
+    const pin = pinEl.value;
+    const activites = role !== "equipier" ? ACTIVITES.map(a => a.id) : cases.filter(x => x.checked).map(x => x.value);
+    const montrerErr = t => { err.textContent = t; err.hidden = false; };
+    if (!nom) { montrerErr("Indique le nom de l'utilisateur."); nomEl.focus(); return; }
+    if (COMPTES.some(x => x !== c && x.nom.toLowerCase() === nom.toLowerCase())) { montrerErr("Un autre utilisateur porte déjà ce nom."); nomEl.focus(); return; }
+    if (!pinValide(pin)) { montrerErr("Le code PIN doit contenir exactement 4 chiffres."); pinEl.focus(); return; }
+    if (!activites.length) { montrerErr("Coche au moins une activité."); return; }
+    c.nom = nom;
+    c.pin = pin;
+    if (!c.protege) {
+      c.responsable = role !== "equipier";
+      if (role === "administrateur") c.admin = true; else delete c.admin;
+    }
+    c.activites = activites;
+    assurerAdminProtege(); // le compte protégé garde toujours son rôle
+    sauverComptes();
+    if (utilisateur && c.id === utilisateur.id) {
+      utilisateur = c;
+      majBandeau();
+      /* un Administrateur qui se retire lui-même ce rôle revient à l'écran adapté à ses nouveaux droits */
+      if (!estResponsable()) { afficherActivites(); return; }
+      rendreCasesCreation();
+    }
+    rendreUtilisateurs();
+    afficherMsgUser("ok", "Compte de " + c.nom + " enregistré (" + roleDe(c) + ", accès : " + texteActivites(c) + ").");
+  });
+  li.appendChild(box);
+  nomEl.focus();
+}
 
 function ouvrirModifPin(li, c) {
   if (!peutGererCompte(c)) return; // V4
