@@ -5421,6 +5421,8 @@ let compteChoisi = null;
 function roleDe(c) { return c.admin ? "Administrateur" : c.responsable ? "Responsable matériel" : "Équipier"; }
 /* V4 : rôle affiché en badge doré pour un Administrateur */
 function roleHtml(c) { return c.admin ? '<span class="badge-admin">Administrateur</span>' : roleDe(c); }
+/* V4 : affichage seulement : le compte protégé (Farid) apparaît en dernier ; l'ordre enregistré ne change pas */
+function comptesAffiches() { return COMPTES.filter(c => !c.protege).concat(COMPTES.filter(c => c.protege)); }
 function estAdmin() { return !!(utilisateur && utilisateur.admin); }
 /* V4 : un Responsable matériel ne peut ni voir le PIN, ni modifier, ni supprimer un compte Administrateur */
 function peutGererCompte(c) { return estResponsable() && (!c.admin || estAdmin()); }
@@ -5573,7 +5575,7 @@ const pinErreur = document.getElementById("pin-erreur");
 function rendreComptes() {
   const ul = document.getElementById("comptes");
   ul.innerHTML = "";
-  COMPTES.forEach(c => {
+  comptesAffiches().forEach(c => {
     const li = document.createElement("li");
     li.innerHTML = `<button class="compte${c.responsable ? " resp" : ""}${c.admin ? " admin" : ""}${compteChoisi === c ? " choisi" : ""}" type="button" id="compte-${c.id}">
         <span class="avatar" aria-hidden="true"></span>
@@ -5888,7 +5890,7 @@ function nbResponsables() { return COMPTES.filter(c => c.responsable && !c.admin
 function rendreUtilisateurs() {
   const ul = document.getElementById("liste-users");
   ul.innerHTML = "";
-  COMPTES.forEach(c => {
+  comptesAffiches().forEach(c => {
     const li = document.createElement("li");
     li.className = "user-row" + (c.responsable ? " resp" : "") + (c.admin ? " admin" : "");
     const dernierResp = c.responsable && !c.admin && nbResponsables() === 1;
