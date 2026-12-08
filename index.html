@@ -5579,7 +5579,7 @@ function rendreComptes() {
         <span class="avatar" aria-hidden="true"></span>
         <span class="compte-txt">
           <span class="compte-nom"></span>
-          <span class="compte-role">${roleHtml(c)}</span>
+          ${c.admin ? "" : `<span class="compte-role">${roleDe(c)}</span>`}
         </span>
       </button>`;
     li.querySelector(".avatar").textContent = initiales(c.nom);
