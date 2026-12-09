@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Contrôle Matériel Secours (V4)</title>
+<title>Contrôle Matériel Secours (V6)</title>
 <!-- Application installable sur l'écran d'accueil (PWA) -->
 <meta name="theme-color" content="#0f2a52">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,6 +37,53 @@
 :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body { margin: 0; }
 img { max-width: 100%; }
+
+/* ===== V6 : Journal des vérifications (Administrateur et Responsable matériel) ===== */
+.journal-compte { color: var(--muted); font-size: .9rem; margin: 0 0 12px; }
+.journal { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-direction: column; gap: 10px; }
+.journal-ligne { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px 14px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--ok-fg); border-radius: 12px; padding: 12px 14px; cursor: pointer; box-shadow: 0 1px 3px rgba(13, 35, 71, .06); }
+.journal-ligne.warn { border-left-color: var(--warn-fg); }
+.journal-ligne.bad { border-left-color: var(--bad-fg); }
+.journal-ligne:hover { border-color: var(--outline); box-shadow: 0 4px 12px rgba(13, 35, 71, .12); }
+.journal-ligne.warn:hover { border-left-color: var(--warn-fg); }
+.journal-ligne.bad:hover { border-left-color: var(--bad-fg); }
+.journal-ligne:hover:not(.warn):not(.bad) { border-left-color: var(--ok-fg); }
+.journal-ligne:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.journal-quand { display: flex; flex-direction: column; align-items: flex-start; min-width: 5.6rem; font-variant-numeric: tabular-nums; }
+.journal-date { font-weight: 700; }
+.journal-heure { color: var(--muted); font-size: .9rem; }
+.journal-infos { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.journal-quoi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.journal-lot { font-weight: 700; overflow-wrap: anywhere; }
+.journal-qui { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.journal-etat { justify-self: end; }
+.journal-chevron { color: var(--muted); font-size: 1.4rem; line-height: 1; }
+.journal-vide { color: var(--muted); font-style: italic; background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; margin: 0 0 20px; }
+@media (max-width: 560px) {
+  .journal-ligne { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; }
+  .journal-quand { flex-direction: row; gap: 8px; align-items: baseline; min-width: 0; }
+  .journal-infos { grid-column: 1 / -1; grid-row: 2; }
+  .journal-etat { grid-column: 2; grid-row: 1; }
+  .journal-chevron { display: none; }
+}
+.journal-fiche { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0; }
+.journal-fiche dt { color: var(--muted); font-weight: 600; }
+.journal-fiche dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+@media (max-width: 420px) { .journal-fiche { grid-template-columns: 1fr; gap: 2px; } .journal-fiche dd { margin-bottom: 8px; } }
+.journal-bilan-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.journal-bilan-chips .chip.bad { background: var(--bad-bg); color: var(--bad-fg); border-color: transparent; }
+.journal-bilan-chips .chip.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: transparent; }
+.journal-bilan-chips .chip.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: transparent; }
+.journal-groupe { margin: 12px 0 0; }
+.journal-groupe h4 { margin: 0 0 6px; font-size: .95rem; }
+.journal-groupe ul { margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
+.journal-groupe li { margin: 2px 0; }
+.journal-note { color: var(--muted); font-size: .88rem; margin: 10px 0 0; }
+.journal-texte summary { cursor: pointer; font-weight: 700; }
+.journal-texte pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .82rem; line-height: 1.45; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0 0; max-height: 60vh; overflow: auto; }
+.journal-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 20px; }
+.journal-actions .btn { display: inline-flex; align-items: center; gap: 8px; }
+.journal-actions .btn svg { width: 18px; height: 18px; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -265,6 +312,20 @@ input[type="text"], input[type="email"] { width: 100%; box-sizing: border-box; }
 .pin-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 12px; }
 .pin-input { width: 9ch !important; font-size: 1.3rem !important; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; }
 .compte.choisi { border-color: var(--navy); box-shadow: 0 0 0 2px var(--navy); }
+/* V6 : formulaire de connexion centré (nom d'utilisateur + code PIN) */
+#vue-connexion > .eyebrow, #vue-connexion > h2, #vue-connexion > .lead { text-align: center; }
+.connexion-panel { max-width: 400px; margin: 0 auto 20px; padding: 24px; }
+.connexion-panel form { display: flex; flex-direction: column; gap: 16px; }
+.connexion-champ { display: flex; flex-direction: column; }
+.connexion-champ input { width: 100%; box-sizing: border-box; font-size: 1.05rem; }
+.connexion-panel .pin-input { width: 100% !important; text-align: left; }
+.connexion-btn { width: 100%; font-size: 1.05rem; padding: 12px 16px; }
+.connexion-panel .msg { margin: 0; }
+.connexion-panel input[type="password"] { font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; }
+.connexion-panel input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+/* V6 : bouton « Se connecter » bien visible aussi en mode sombre */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .connexion-btn { background: #2f6fd6; color: #ffffff; } }
+:root[data-theme="dark"] .connexion-btn { background: #2f6fd6; color: #ffffff; }
 
 .users { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-direction: column; gap: 10px; }
 .user-row { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
@@ -678,7 +739,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
     <div class="logo" aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><radialGradient id="logo-dome" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#d9f3ff"/><stop offset=".28" stop-color="#4fb3ff"/><stop offset=".62" stop-color="#1a6cff"/><stop offset="1" stop-color="#0a35b0"/></radialGradient><linearGradient id="logo-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f9fc"/><stop offset=".45" stop-color="#cfd6e0"/><stop offset="1" stop-color="#8c97aa"/></linearGradient></defs><g stroke="#2f8bff" stroke-width="3.2" stroke-linecap="round"><path d="M4.5 33h6.5M53 33h6.5M7.5 19.5l5.6 3.6M56.5 19.5l-5.6 3.6M17 7.5l3.4 5.2M47 7.5l-3.4 5.2"/></g><path d="M14 45V31a18 18 0 0 1 36 0v14z" fill="url(#logo-dome)" stroke="#0a2f9e" stroke-width="1.2"/><path d="M14 39.5h36V45H14z" fill="#0a2f9e" opacity=".28"/><ellipse cx="24.5" cy="25" rx="3.6" ry="7.5" transform="rotate(24 24.5 25)" fill="#ffffff" opacity=".75"/><ellipse cx="38.5" cy="18.5" rx="2.2" ry="1.4" fill="#ffffff" opacity=".55"/><rect x="8" y="44" width="48" height="13" rx="3.5" fill="url(#logo-base)" stroke="#5f6b80" stroke-width="1.2"/><path d="M8.6 47.2h46.8" stroke="#ffffff" stroke-width="1.2" opacity=".8"/><path d="M29.8 45.9h4.4v2.6h2.6v4.4h-2.6v2.6h-4.4v-2.6h-2.6v-4.4h2.6z" fill="#ffffff" stroke="#5f6b80" stroke-width=".9" stroke-linejoin="round"/></svg>
     </div>
-    <h1>Contrôle Matériel Secours (V4)</h1>
+    <h1>Contrôle Matériel Secours (V6)</h1>
     <span class="net-badge" id="net-badge" role="status" aria-live="polite">En ligne</span>
     <span class="sync-badge" id="sync-badge" role="status" aria-live="polite" title="Sauvegarde partagée en ligne">Connexion…</span>
     <div class="user-bar" id="user-bar" hidden>
@@ -688,6 +749,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
         <div class="menu-action" id="menu-action" role="menu" aria-label="Actions du compte" hidden>
           <button type="button" role="menuitem" id="btn-changer-activite" hidden>Changer d'activité</button>
           <button type="button" role="menuitem" id="btn-gerer" hidden>Gérer les utilisateurs</button>
+          <button type="button" role="menuitem" id="btn-journal" hidden>Journal des vérifications</button>
           <button type="button" role="menuitem" id="btn-changer">Changer d'utilisateur</button>
         </div>
       </div>
@@ -701,20 +763,20 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
     <section id="vue-connexion" hidden>
       <p class="eyebrow">Connexion</p>
       <h2>Qui fait le contrôle ?</h2>
-      <p class="lead">Choisis ton compte, puis saisis ton code PIN à 4 chiffres.</p>
-      <ul class="comptes" id="comptes"></ul>
-      <div class="panel pin-panel" id="pin-panel" hidden>
-        <h3 id="pin-titre">Code PIN</h3>
+      <p class="lead">Saisis ton nom d'utilisateur et ton code PIN à 4 chiffres.</p>
+      <!-- V6 : formulaire de connexion (nom d'utilisateur + code PIN), plus de tuiles de comptes -->
+      <div class="panel pin-panel connexion-panel" id="pin-panel">
         <form id="form-pin" novalidate>
-          <div class="pin-row">
-            <div>
-              <label class="field-label" for="pin-saisie">Code PIN</label>
-              <input type="password" class="pin-input" id="pin-saisie" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
-            </div>
-            <button class="btn" type="submit">Se connecter</button>
-            <button class="btn secondary" type="button" id="pin-annuler">Annuler</button>
+          <div class="connexion-champ">
+            <label class="field-label" for="login-nom">Nom d'utilisateur</label>
+            <input type="text" id="login-nom" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Saisissez votre nom">
           </div>
-          <p class="msg err" id="pin-erreur" role="alert" hidden>Code PIN incorrect</p>
+          <div class="connexion-champ">
+            <label class="field-label" for="pin-saisie">Code PIN</label>
+            <input type="password" class="pin-input" id="pin-saisie" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••">
+          </div>
+          <button class="btn connexion-btn" type="submit">Se connecter</button>
+          <p class="msg err" id="pin-erreur" role="alert" hidden>Nom d'utilisateur ou code PIN incorrect.</p>
         </form>
       </div>
     </section>
@@ -758,6 +820,38 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
         <p class="msg" id="msg-user" role="status" hidden></p>
       </div>
       <button class="btn secondary" type="button" id="retour-users">← Retour à la liste des lots</button>
+    </section>
+
+    <!-- V6 : Journal des vérifications (Administrateur et Responsable matériel uniquement) -->
+    <section id="vue-journal" hidden>
+      <div id="journal-zone-liste">
+        <div class="page-head">
+          <div class="page-head-txt">
+            <p class="eyebrow">Administrateur et Responsable matériel</p>
+            <h2>Journal des vérifications</h2>
+          </div>
+          <button class="btn-retour-haut" type="button" id="retour-journal-haut">← Retour à la liste des lots</button>
+        </div>
+        <p class="lead">Toutes les vérifications validées, de tous les lots et de toutes les activités, de la plus récente à la plus ancienne. Touche une ligne pour ouvrir son rapport.</p>
+        <p class="journal-compte" id="journal-compte" hidden></p>
+        <ul class="journal" id="journal-liste"></ul>
+        <p class="journal-vide" id="journal-vide" hidden>Aucune vérification enregistrée pour le moment.</p>
+      </div>
+      <div id="journal-zone-detail" hidden>
+        <div class="page-head">
+          <div class="page-head-txt">
+            <p class="eyebrow">Journal des vérifications</p>
+            <h2 id="journal-detail-titre" tabindex="-1">Rapport de vérification</h2>
+          </div>
+          <button class="btn-retour-haut" type="button" id="retour-journal-detail-haut">← Retour au journal</button>
+        </div>
+        <div id="journal-detail"></div>
+        <div class="journal-actions">
+          <button class="btn" type="button" id="journal-copier"></button>
+          <button class="btn secondary" type="button" id="journal-fermer">← Retour au journal</button>
+          <p class="rapport-msg" id="journal-msg" role="status" hidden></p>
+        </div>
+      </div>
     </section>
 
     <p class="msg err info-acces" id="info-acces" role="alert" hidden></p>
@@ -5159,6 +5253,8 @@ document.getElementById("form-valid").addEventListener("submit", e => {
     date: new Date(), nom, role: utilisateur ? roleDe(utilisateur) : "",
     presents, total: lot.articles.length, perimes, bientot, remarques, details
   };
+  /* V6 : Journal des vérifications : le contrôle garde aussi le compte, l'activité, le lot, le bilan et le texte complet du rapport */
+  completerControlePourJournal(lot, controle);
   lot.historique.unshift(controle);
   sauver();
   rendreHistorique(lot, true);
@@ -5231,6 +5327,9 @@ function majOngletsRetour() {
 function montrer(vue, garderInfo) {
   majOngletsRetour();
   [vueConnexion, vueActivites, vueUsers, vueListe, vueLot, vueTous, vueEtiq].forEach(v => { v.hidden = v !== vue; });
+  /* V6 : Journal des vérifications */
+  const vueJournalEl = document.getElementById("vue-journal");
+  if (vueJournalEl) vueJournalEl.hidden = vueJournalEl !== vue;
   if (typeof majMenuAction === "function") { fermerMenuAction(false); majMenuAction(); }
   if (!garderInfo) document.getElementById("info-acces").hidden = true;
   window.scrollTo(0, 0);
@@ -5539,6 +5638,9 @@ function majMenuAction() {
   document.getElementById("btn-changer-activite").hidden =
     !(utilisateur && (estResponsable() || activitesDe(utilisateur).length > 1)) || !document.getElementById("vue-activites").hidden;
   document.getElementById("btn-gerer").hidden = !estResponsable() || !document.getElementById("vue-utilisateurs").hidden;
+  /* V6 : Journal des vérifications (Administrateur et Responsable matériel ; jamais pour un Équipier) */
+  document.getElementById("btn-journal").hidden = !estResponsable() ||
+    (!document.getElementById("vue-journal").hidden && document.getElementById("journal-zone-detail").hidden);
 }
 function itemsMenuAction() { return [...menuAction.querySelectorAll("button")].filter(b => !b.hidden); }
 function fermerMenuAction(rendreFocus) {
@@ -5572,8 +5674,10 @@ const pinPanel = document.getElementById("pin-panel");
 const pinSaisie = document.getElementById("pin-saisie");
 const pinErreur = document.getElementById("pin-erreur");
 
-function rendreComptes() {
+/* V6 : l'écran de connexion n'affiche plus de tuiles de comptes (rendreComptes ne dessine plus rien) */
+function rendreComptesTuiles() {
   const ul = document.getElementById("comptes");
+  if (!ul) return;
   ul.innerHTML = "";
   comptesAffiches().forEach(c => {
     const li = document.createElement("li");
@@ -5591,6 +5695,14 @@ function rendreComptes() {
   });
 }
 
+function rendreComptes() { /* V6 : aucun nom ni code n'est affiché sur la page de connexion */ }
+
+/* V6 : nom d'utilisateur comparé sans tenir compte des majuscules ni des espaces au début / à la fin */
+function cleNom(nom) { return String(nom || "").trim().toLowerCase(); }
+function nomDejaPris(nom, sauf) { const cle = cleNom(nom); return COMPTES.some(c => c !== sauf && cleNom(c.nom) === cle); }
+const MSG_NOM_DOUBLON = "Ce nom d'utilisateur existe déjà. Veuillez choisir un autre nom.";
+const loginNom = document.getElementById("login-nom");
+
 function demanderPin(c) {
   compteChoisi = c;
   rendreComptes();
@@ -5602,17 +5714,25 @@ function demanderPin(c) {
 }
 
 pinSaisie.addEventListener("input", () => { pinSaisie.value = pinSaisie.value.replace(/\D/g, "").slice(0, 4); pinErreur.hidden = true; });
-document.getElementById("pin-annuler").addEventListener("click", () => { compteChoisi = null; pinPanel.hidden = true; rendreComptes(); });
+loginNom.addEventListener("input", () => { pinErreur.hidden = true; });
+/* V6 : connexion par nom d'utilisateur + code PIN (la touche Entrée valide le formulaire) */
 document.getElementById("form-pin").addEventListener("submit", e => {
   e.preventDefault();
-  if (!compteChoisi) return;
-  if (pinSaisie.value !== compteChoisi.pin) {
+  const cle = cleNom(loginNom.value);
+  const pin = pinSaisie.value;
+  const compte = cle && pinValide(pin) ? COMPTES.find(c => cleNom(c.nom) === cle && c.pin === pin) : null;
+  if (!compte) {
+    pinErreur.textContent = "Nom d'utilisateur ou code PIN incorrect.";
     pinErreur.hidden = false;
     pinSaisie.value = "";
     pinSaisie.focus();
     return;
   }
-  connecter(compteChoisi, true);
+  loginNom.value = "";
+  pinSaisie.value = "";
+  pinErreur.hidden = true;
+  compteChoisi = compte;
+  connecter(compte, true);
 });
 
 function definirActivite(id) {
@@ -5859,7 +5979,9 @@ function deconnecter() {
 function afficherConnexion() {
   fermerOverlay();
   compteChoisi = null;
-  pinPanel.hidden = true;
+  pinPanel.hidden = false; // V6 : le formulaire de connexion est toujours visible
+  pinSaisie.value = "";
+  pinErreur.hidden = true;
   rendreComptes();
   montrer(vueConnexion);
 }
@@ -6009,7 +6131,7 @@ function ouvrirModifCompte(li, c) {
     const activites = role !== "equipier" ? ACTIVITES.map(a => a.id) : cases.filter(x => x.checked).map(x => x.value);
     const montrerErr = t => { err.textContent = t; err.hidden = false; };
     if (!nom) { montrerErr("Indique le nom de l'utilisateur."); nomEl.focus(); return; }
-    if (COMPTES.some(x => x !== c && x.nom.toLowerCase() === nom.toLowerCase())) { montrerErr("Un autre utilisateur porte déjà ce nom."); nomEl.focus(); return; }
+    if (nomDejaPris(nom, c)) { montrerErr(MSG_NOM_DOUBLON); nomEl.focus(); return; }
     if (!pinValide(pin)) { montrerErr("Le code PIN doit contenir exactement 4 chiffres."); pinEl.focus(); return; }
     if (!activites.length) { montrerErr("Coche au moins une activité."); return; }
     c.nom = nom;
@@ -6150,7 +6272,7 @@ document.getElementById("form-user").addEventListener("submit", e => {
   const activites = responsable ? ACTIVITES.map(a => a.id)
     : ACTIVITES.map(a => a.id).filter(id => document.getElementById("acc-" + id).checked);
   if (!nom) { afficherMsgUser("err", "Indique le nom et le prénom du nouvel utilisateur."); nomEl.focus(); return; }
-  if (COMPTES.some(c => c.nom.toLowerCase() === nom.toLowerCase())) { afficherMsgUser("err", "Un utilisateur porte déjà ce nom."); nomEl.focus(); return; }
+  if (nomDejaPris(nom)) { afficherMsgUser("err", MSG_NOM_DOUBLON); nomEl.focus(); return; }
   if (!pinValide(pin)) { afficherMsgUser("err", "Le code PIN doit contenir exactement 4 chiffres."); userPinSaisie.focus(); return; }
   if (!activites.length) { afficherMsgUser("err", "Coche au moins une activité."); return; }
   const nouveau = { id: "u" + Date.now().toString(36), nom, responsable, pin, activites };
@@ -6212,6 +6334,318 @@ document.getElementById("btn-gerer").addEventListener("click", () => {
   montrer(vueUsers);
 });
 document.getElementById("retour-users").addEventListener("click", retourDepuisUsers);
+
+/* ===== V6 : Journal des vérifications (Administrateur et Responsable matériel uniquement) =====
+   Rassemble les contrôles validés de tous les lots (champ historique de chaque lot, synchronisé avec Supabase),
+   du plus récent au plus ancien. Les anciens contrôles (sans les champs ajoutés en V6) restent lisibles. */
+const vueJournal = document.getElementById("vue-journal");
+const journalZoneListe = document.getElementById("journal-zone-liste");
+const journalZoneDetail = document.getElementById("journal-zone-detail");
+const journalMsg = document.getElementById("journal-msg");
+let retourJournalVersActivites = false;
+let journalSelection = null; // { lotId, t, index } : contrôle affiché dans le détail
+
+function dateControle(c) { const d = new Date(c && c.date); return isNaN(d.getTime()) ? null : d; }
+function dateCourte(d) { return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }); }
+function heureCourte(d) { return d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
+
+/* Bilan d'un contrôle : listes détaillées (contrôles V2.2 et suivants) ou simples nombres (anciens contrôles) */
+function bilanControle(c) {
+  const b = { detaille: Array.isArray(c.details), presents: +c.presents || 0, total: +c.total || 0,
+    manquants: [], incomplets: [], perimes: [], bientot: [], remarques: [], conformes: [], lignes: 0,
+    nbManquants: 0, nbIncomplets: 0, nbPerimes: 0, nbBientot: 0 };
+  if (b.detaille) {
+    const D = lignesDetails(c.details);
+    b.lignes = D.length;
+    b.manquants = D.filter(x => x.stockTheorique == null ? !x.present : x.stockRestant === 0)
+      .map(x => x.stockTheorique != null ? decompte(x) : avecQte(x));
+    b.incomplets = D.filter(x => x.stockTheorique != null && x.stockRestant > 0 && x.stockRestant < x.stockTheorique).map(decompte);
+    b.perimes = D.filter(x => x.statut === "bad").map(x => nomRapport(x) + " : périmé (date " + mmaaaa(x.mois, x.annee) + ")");
+    b.bientot = D.filter(x => x.statut === "warn").map(x => nomRapport(x) + " : expire fin " + mmaaaa(x.mois, x.annee));
+    b.remarques = c.details.filter(x => x.remarque).map(x => nomRapport(x) + " : " + x.remarque);
+    b.conformes = D.filter(x => x.present && !detailManque(x) && x.statut === "ok" && !x.remarque);
+    b.nbManquants = b.manquants.length; b.nbIncomplets = b.incomplets.length;
+    b.nbPerimes = b.perimes.length; b.nbBientot = b.bientot.length;
+  } else {
+    b.remarques = (c.remarques || []).map(r => r.article + " : " + r.texte);
+    b.nbManquants = Math.max(0, b.total - b.presents);
+    b.nbPerimes = +c.perimes || 0; b.nbBientot = +c.bientot || 0;
+  }
+  b.alertes = b.nbManquants + b.nbIncomplets + b.nbPerimes + b.nbBientot + b.remarques.length;
+  b.anomalies = aDesAnomalies(c);
+  /* rouge : manquant ou périmé ; orange : autre alerte ; vert : conforme */
+  b.niveau = !b.anomalies ? "ok" : (b.nbManquants || b.nbPerimes) ? "bad" : "warn";
+  return b;
+}
+
+/* Appelé à chaque validation : toutes les informations utiles au Journal sont enregistrées dans le contrôle */
+function completerControlePourJournal(lot, controle) {
+  const act = activite(lot.activite);
+  const b = bilanControle(controle);
+  const r = rapport(lot, controle);
+  Object.assign(controle, {
+    compte: utilisateur ? utilisateur.id : "",
+    activite: lot.activite, activiteNom: act.nom,
+    lotId: lot.id, lotNom: lot.nom, lotCode: lot.code,
+    resultat: r.anomalies ? "anomalies" : "conforme",
+    bilan: { presents: b.presents, total: b.total, manquants: b.nbManquants, incomplets: b.nbIncomplets,
+      perimes: b.nbPerimes, bientot: b.nbBientot, remarques: b.remarques.length },
+    rapportObjet: r.objet,
+    rapportTexte: r.corps.replace(/\r\n/g, "\n")
+  });
+  return controle;
+}
+
+/* Toutes les vérifications, de la plus récente à la plus ancienne */
+function entreesJournal() {
+  const E = [];
+  LOTS.forEach(lot => (Array.isArray(lot.historique) ? lot.historique : []).forEach((c, index) => {
+    const d = dateControle(c);
+    if (d) E.push({ lot, c, d, t: d.getTime(), index });
+  }));
+  return E.sort((a, b) => b.t - a.t || a.lot.nom.localeCompare(b.lot.nom, "fr"));
+}
+
+function rendreJournal() {
+  const ul = document.getElementById("journal-liste");
+  const vide = document.getElementById("journal-vide");
+  const compte = document.getElementById("journal-compte");
+  const E = entreesJournal();
+  ul.innerHTML = "";
+  vide.hidden = E.length > 0;
+  compte.hidden = !E.length;
+  compte.textContent = pluriel(E.length, "vérification") + " " + (E.length > 1 ? "enregistrées" : "enregistrée") + ".";
+  E.forEach(e => {
+    const b = bilanControle(e.c);
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "journal-ligne " + b.niveau;
+    btn.dataset.lot = e.lot.id;
+    btn.dataset.t = String(e.t);
+    const etat = b.niveau === "ok" ? "Conforme" : pluriel(b.alertes, "alerte");
+    btn.innerHTML = `
+      <span class="journal-quand"><span class="journal-date"></span><span class="journal-heure"></span></span>
+      <span class="journal-infos">
+        <span class="journal-quoi">${badgeActivite(e.lot.activite)}<span class="journal-lot"></span></span>
+        <span class="journal-qui"></span>
+      </span>
+      <span class="journal-etat badge ${b.niveau}"></span>
+      <span class="journal-chevron" aria-hidden="true">›</span>`;
+    btn.querySelector(".journal-date").textContent = dateCourte(e.d);
+    btn.querySelector(".journal-heure").textContent = heureCourte(e.d);
+    btn.querySelector(".journal-lot").textContent = e.lot.nom;
+    btn.querySelector(".journal-qui").textContent = "par " + (e.c.nom || "—") + (e.c.role ? " (" + e.c.role + ")" : "");
+    btn.querySelector(".journal-etat").textContent = etat;
+    btn.setAttribute("aria-label", "Vérification du " + dateCourte(e.d) + " à " + heureCourte(e.d) + ", " +
+      activite(e.lot.activite).nom + ", " + e.lot.nom + ", par " + (e.c.nom || "—") + " : " + etat + ". Ouvrir le rapport.");
+    btn.addEventListener("click", () => ouvrirDetailJournal(e.lot, e.c, e.t, e.index));
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+}
+
+/* Texte du rapport : celui enregistré lors du contrôle (V6), sinon recalculé (anciens contrôles) */
+function texteRapportJournal(lot, c) {
+  const r = rapport(lot, c);
+  const objet = c.rapportObjet || r.objet;
+  const corps = typeof c.rapportTexte === "string" && c.rapportTexte ? c.rapportTexte : r.corps.replace(/\r\n/g, "\n");
+  return "Objet : " + objet + "\n\n" + corps;
+}
+
+function trouverControleJournal(sel) {
+  if (!sel) return null;
+  const lot = LOTS.find(l => l.id === sel.lotId);
+  if (!lot || !Array.isArray(lot.historique)) return null;
+  const memeDate = c => { const d = dateControle(c); return d && d.getTime() === sel.t; };
+  const c = memeDate(lot.historique[sel.index]) ? lot.historique[sel.index] : lot.historique.find(memeDate);
+  return c ? { lot, c } : null;
+}
+
+function ouvrirDetailJournal(lot, c, t, index) {
+  if (!estResponsable()) return;
+  journalSelection = { lotId: lot.id, t, index };
+  rendreDetailJournal(lot, c);
+  journalMsg.hidden = true;
+  const zone = document.querySelector("#journal-zone-detail .rapport-manuel");
+  if (zone) zone.remove();
+  journalZoneListe.hidden = true;
+  journalZoneDetail.hidden = false;
+  majMenuAction();
+  window.scrollTo(0, 0);
+  const titreDetail = document.getElementById("journal-detail-titre");
+  try { titreDetail.focus({ preventScroll: true }); } catch (e) { titreDetail.focus(); }
+}
+
+function rendreDetailJournal(lot, c) {
+  const d = dateControle(c);
+  const b = bilanControle(c);
+  const box = document.getElementById("journal-detail");
+  box.innerHTML = "";
+
+  /* Fiche : date, heure, vérificateur, activité, lot, résultat */
+  const fiche = document.createElement("div");
+  fiche.className = "panel";
+  fiche.innerHTML = `<h3>Vérification</h3>
+    <dl class="journal-fiche">
+      <dt>Date</dt><dd data-f="date"></dd>
+      <dt>Heure</dt><dd data-f="heure"></dd>
+      <dt>Vérificateur</dt><dd data-f="nom"></dd>
+      <dt>Activité</dt><dd>${badgeActivite(lot.activite)}</dd>
+      <dt>Lot vérifié</dt><dd data-f="lot"></dd>
+      <dt>Résultat</dt><dd><span class="badge ${b.niveau}" data-f="resultat"></span></dd>
+    </dl>`;
+  fiche.querySelector('[data-f="date"]').textContent = d ? dateCourte(d) : "—";
+  fiche.querySelector('[data-f="heure"]').textContent = d ? heureCourte(d) : "—";
+  fiche.querySelector('[data-f="nom"]').textContent = (c.nom || "—") + (c.role ? " (" + c.role + ")" : "");
+  fiche.querySelector('[data-f="lot"]').textContent = lot.nom + " (" + lot.code + ")";
+  fiche.querySelector('[data-f="resultat"]').textContent = b.anomalies
+    ? "Anomalies à traiter (" + pluriel(b.alertes, "alerte") + ")" : "Conforme";
+  box.appendChild(fiche);
+
+  /* Bilan complet */
+  const bilan = document.createElement("div");
+  bilan.className = "panel";
+  bilan.innerHTML = "<h3>Bilan</h3>";
+  const chips = document.createElement("div");
+  chips.className = "journal-bilan-chips";
+  const chip = (texte, niveau) => { const x = document.createElement("span"); x.className = "chip" + (niveau ? " " + niveau : ""); x.textContent = texte; chips.appendChild(x); };
+  chip("Présents : " + b.presents + "/" + b.total, b.presents === b.total ? "ok" : "");
+  chip("Manquants : " + b.nbManquants, b.nbManquants ? "bad" : "");
+  chip("Périmés : " + b.nbPerimes, b.nbPerimes ? "bad" : "");
+  chip("Bientôt périmés : " + b.nbBientot, b.nbBientot ? "warn" : "");
+  chip(b.detaille ? "Stocks incomplets : " + b.nbIncomplets : "Stocks incomplets : non détaillé", b.nbIncomplets ? "warn" : "");
+  bilan.appendChild(chips);
+  const groupe = (titreG, liste) => {
+    if (!liste.length) return;
+    const g = document.createElement("div");
+    g.className = "journal-groupe";
+    const h = document.createElement("h4"); h.textContent = titreG + " (" + liste.length + ")";
+    const ul = document.createElement("ul");
+    liste.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    g.append(h, ul);
+    bilan.appendChild(g);
+  };
+  if (b.detaille) {
+    groupe("Articles manquants (stock restant à 0)", b.manquants);
+    groupe("Stocks incomplets", b.incomplets);
+    groupe("Produits périmés", b.perimes);
+    groupe("Produits qui expirent bientôt", b.bientot);
+    groupe("Articles présents et conformes", b.conformes.map(x => avecQte(x) +
+      (sansPeremption(x) ? " : sans date de péremption" : " : péremption " + mmaaaa(x.mois, x.annee))));
+    if (!b.anomalies) { const p = document.createElement("p"); p.className = "journal-note"; p.textContent = "Aucune anomalie constatée."; bilan.appendChild(p); }
+  } else {
+    const p = document.createElement("p");
+    p.className = "journal-note";
+    p.textContent = "Contrôle ancien : seul le résumé a été enregistré (le détail article par article n'est pas disponible).";
+    bilan.appendChild(p);
+  }
+  box.appendChild(bilan);
+
+  /* Remarques */
+  const rem = document.createElement("div");
+  rem.className = "panel";
+  rem.innerHTML = "<h3>Remarques</h3>";
+  if (b.remarques.length) {
+    const ul = document.createElement("ul");
+    ul.className = "hist-rem";
+    b.remarques.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    rem.appendChild(ul);
+  } else {
+    const p = document.createElement("p"); p.className = "journal-note"; p.style.margin = "0"; p.textContent = "Aucune remarque enregistrée lors de ce contrôle."; rem.appendChild(p);
+  }
+  box.appendChild(rem);
+
+  /* Texte complet du rapport */
+  const texte = document.createElement("details");
+  texte.className = "panel journal-texte";
+  texte.innerHTML = "<summary>Texte complet du rapport</summary><pre></pre>";
+  texte.querySelector("pre").textContent = texteRapportJournal(lot, c);
+  box.appendChild(texte);
+}
+
+function fermerDetailJournal() {
+  const sel = journalSelection;
+  journalSelection = null;
+  journalZoneDetail.hidden = true;
+  journalZoneListe.hidden = false;
+  rendreJournal();
+  majMenuAction();
+  /* remet l'utilisateur sur la ligne qu'il venait d'ouvrir */
+  const ligne = sel ? [...document.querySelectorAll("#journal-liste .journal-ligne")].find(x => x.dataset.lot === sel.lotId && x.dataset.t === String(sel.t)) : null;
+  if (ligne) { ligne.scrollIntoView({ block: "center" }); try { ligne.focus({ preventScroll: true }); } catch (e) { ligne.focus(); } }
+  else window.scrollTo(0, 0);
+}
+
+/* Après une synchronisation Supabase : la liste (ou le rapport ouvert) est mise à jour */
+function rafraichirJournal() {
+  if (!estResponsable()) { if (activiteCourante) { rendreListe(); montrer(vueListe); } else afficherActivites(); return; }
+  if (!journalZoneDetail.hidden) {
+    const x = trouverControleJournal(journalSelection);
+    if (x) { rendreDetailJournal(x.lot, x.c); return; }
+    fermerDetailJournal();
+    return;
+  }
+  rendreJournal();
+}
+
+function retourDepuisJournal() {
+  journalSelection = null;
+  if (retourJournalVersActivites || !activiteCourante) afficherActivites();
+  else { rendreListe(); montrer(vueListe); }
+}
+document.getElementById("retour-journal-haut").addEventListener("click", retourDepuisJournal);
+document.getElementById("retour-journal-detail-haut").addEventListener("click", fermerDetailJournal);
+document.getElementById("journal-fermer").addEventListener("click", fermerDetailJournal);
+
+const btnJournalCopier = document.getElementById("journal-copier");
+btnJournalCopier.innerHTML = ICONE_COPIE + "<span>Copier le rapport</span>";
+btnJournalCopier.addEventListener("click", () => {
+  const x = trouverControleJournal(journalSelection);
+  if (!x) return;
+  const texte = texteRapportJournal(x.lot, x.c);
+  const dire = (type, t) => { journalMsg.className = "rapport-msg " + type; journalMsg.textContent = t; journalMsg.hidden = false; };
+  const secours = () => {
+    const ta = document.createElement("textarea");
+    ta.value = texte;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) {}
+    ta.remove();
+    if (ok) { dire("ok", "Rapport copié !"); return; }
+    /* dernier recours : afficher le texte pour une copie manuelle */
+    dire("err", "La copie automatique est bloquée ici. Sélectionne le texte ci-dessous et copie-le.");
+    const actions = document.querySelector("#journal-zone-detail .journal-actions");
+    let zone = actions.querySelector(".rapport-manuel");
+    if (!zone) { zone = document.createElement("textarea"); zone.className = "rapport-manuel"; zone.readOnly = true; actions.appendChild(zone); }
+    zone.value = texte;
+    zone.focus(); zone.select();
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texte).then(() => dire("ok", "Rapport copié !"), secours);
+    } else secours();
+  } catch (err) { secours(); }
+});
+
+document.getElementById("btn-journal").addEventListener("click", () => {
+  if (!estResponsable()) return;
+  if (vueJournal.hidden) {
+    retourJournalVersActivites = !vueActivites.hidden || !activiteCourante;
+    document.getElementById("retour-journal-haut").textContent = retourJournalVersActivites ? "← Retour aux activités" : "← Retour à la liste des lots";
+  }
+  fermerOverlay();
+  try { if (location.search) history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+  journalSelection = null;
+  journalMsg.hidden = true;
+  journalZoneDetail.hidden = true;
+  journalZoneListe.hidden = false;
+  rendreJournal();
+  montrer(vueJournal);
+});
 
 /* ----- Ajout et suppression d'articles (Responsable matériel) ----- */
 const POUBELLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
@@ -8124,6 +8558,7 @@ function rafraichirApresSync() {
   else if (!vueListe.hidden) rendreListe();
   else if (!vueLot.hidden) { if (lotOuvert) rendreChecklist(lotOuvert); else { rendreListe(); montrer(vueListe); } }
   else if (!vueTous.hidden) rendreTousQR();
+  else if (!document.getElementById("vue-journal").hidden) rafraichirJournal();
 }
 /* Lecture de la ligne 'principal' : au chargement, après connexion et au retour du réseau */
 function chargerDepuisSupabase() {
