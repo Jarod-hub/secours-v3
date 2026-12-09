@@ -84,6 +84,45 @@ img { max-width: 100%; }
 .journal-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 20px; }
 .journal-actions .btn { display: inline-flex; align-items: center; gap: 8px; }
 .journal-actions .btn svg { width: 18px; height: 18px; }
+/* V6 : Sauvegardes (Administrateur uniquement) */
+.sauv-outils { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+.sauv-outils .msg { margin: 0; flex: 1 1 100%; max-width: 640px; }
+.sauv-note { color: var(--muted); font-size: .9rem; margin: 0 0 16px; }
+.sauv-liste { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-direction: column; gap: 10px; }
+.sauv-ligne { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--outline); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; box-shadow: 0 1px 3px rgba(13, 35, 71, .06); }
+.sauv-ligne.manuelle { border-left-color: var(--ok-fg); }
+.sauv-ligne.choisie { border-color: var(--red); border-left-color: var(--red); }
+.sauv-quand { display: flex; flex-direction: column; align-items: flex-start; min-width: 5.6rem; font-variant-numeric: tabular-nums; }
+.sauv-date { font-weight: 700; }
+.sauv-heure { color: var(--muted); font-size: .9rem; }
+.sauv-infos { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sauv-type { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sauv-type .chip.manuelle { background: var(--ok-bg); color: var(--ok-fg); border-color: transparent; }
+.sauv-resume { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.sauv-boutons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.sauv-boutons .btn { padding: 8px 14px; font-size: .9rem; }
+.sauv-libelle { font-weight: 700; overflow-wrap: anywhere; }
+.sauv-manuelle { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--ok-fg); border-radius: 12px; padding: 16px 18px; margin: 0 0 18px; display: flex; flex-direction: column; gap: 12px; max-width: 640px; box-sizing: border-box; box-shadow: 0 1px 3px rgba(13, 35, 71, .06); }
+.sauv-manuelle h3 { font-family: var(--font-display); font-size: 1.15rem; margin: 0; }
+.sauv-manuelle input { width: 100%; box-sizing: border-box; }
+#vue-sauvegardes > .msg { max-width: 640px; margin: 0 0 16px; }
+.sauv-alerte.suppr { background: var(--bad-bg); border-color: var(--bad-fg); }
+.sauv-alerte { grid-column: 1 / -1; background: var(--warn-bg); color: var(--ink); border: 2px solid var(--red); border-left-width: 8px; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.sauv-alerte h3 { margin: 0; color: var(--bad-fg); font-size: 1.05rem; }
+.sauv-alerte ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: .93rem; }
+.sauv-alerte .actions .btn { padding: 8px 14px; font-size: .9rem; }
+.sauv-bandeau { background: var(--warn-bg); color: var(--warn-fg); border: 2px solid currentColor; border-radius: 12px; padding: 14px 16px; margin: 0 0 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.sauv-bandeau p { margin: 0; font-weight: 600; line-height: 1.45; }
+.sauv-bandeau .btn { white-space: normal; text-align: left; }
+.sauv-bandeau .sauv-confirm { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box; }
+.sauv-bandeau .sauv-confirm p { font-weight: 500; }
+.sauv-chargement { color: var(--muted); font-style: italic; margin: 0 0 16px; }
+@media (max-width: 560px) {
+  .sauv-ligne { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; }
+  .sauv-quand { flex-direction: row; gap: 8px; align-items: baseline; min-width: 0; }
+  .sauv-infos { grid-column: 1 / -1; grid-row: 2; }
+  .sauv-boutons { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; }
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -750,6 +789,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
           <button type="button" role="menuitem" id="btn-changer-activite" hidden>Changer d'activité</button>
           <button type="button" role="menuitem" id="btn-gerer" hidden>Gérer les utilisateurs</button>
           <button type="button" role="menuitem" id="btn-journal" hidden>Journal des vérifications</button>
+          <button type="button" role="menuitem" id="btn-sauvegardes" hidden>Sauvegardes</button>
           <button type="button" role="menuitem" id="btn-changer">Changer d'utilisateur</button>
         </div>
       </div>
@@ -852,6 +892,34 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
           <p class="rapport-msg" id="journal-msg" role="status" hidden></p>
         </div>
       </div>
+    </section>
+
+    <!-- V6 : Sauvegardes automatiques et manuelles (Administrateur uniquement) -->
+    <section id="vue-sauvegardes" hidden>
+      <div class="page-head">
+        <div class="page-head-txt">
+          <p class="eyebrow">Administrateur</p>
+          <h2>Sauvegardes</h2>
+        </div>
+        <button class="btn-retour-haut" type="button" id="retour-sauvegardes-haut">← Retour à la liste des lots</button>
+      </div>
+      <div class="sauv-bandeau" id="sauv-bandeau" role="region" aria-label="Dernière restauration" hidden></div>
+      <p class="msg" id="sauv-msg" role="status" hidden></p>
+      <div class="sauv-manuelle" id="sauv-manuelle" role="region" aria-labelledby="sauv-manuelle-titre">
+        <h3 id="sauv-manuelle-titre">Créer une sauvegarde manuelle</h3>
+        <div>
+          <label class="field-label" for="sauv-libelle">Libellé / Note (facultatif)</label>
+          <input type="text" id="sauv-libelle" maxlength="120" placeholder="Ex. : Avant modification des sacs" autocomplete="off">
+        </div>
+        <div class="sauv-outils">
+          <button class="btn" type="button" id="sauv-creer">Sauvegarder maintenant</button>
+          <p class="msg" id="sauv-msg-manuelle" role="status" hidden></p>
+        </div>
+      </div>
+      <p class="lead">Une sauvegarde automatique (copie complète des activités, lots, articles, stocks, historiques des vérifications et comptes) est créée une fois par jour, au premier chargement de l'application. Les 14 dernières sauvegardes automatiques et les 10 dernières sauvegardes manuelles sont conservées.</p>
+      <p class="sauv-chargement" id="sauv-chargement" hidden>Chargement des sauvegardes…</p>
+      <ul class="sauv-liste" id="sauv-liste"></ul>
+      <p class="journal-vide" id="sauv-vide" hidden>Aucune sauvegarde disponible pour le moment.</p>
     </section>
 
     <p class="msg err info-acces" id="info-acces" role="alert" hidden></p>
@@ -5330,6 +5398,9 @@ function montrer(vue, garderInfo) {
   /* V6 : Journal des vérifications */
   const vueJournalEl = document.getElementById("vue-journal");
   if (vueJournalEl) vueJournalEl.hidden = vueJournalEl !== vue;
+  /* V6 : Sauvegardes quotidiennes (Administrateur uniquement) */
+  const vueSauvegardesEl = document.getElementById("vue-sauvegardes");
+  if (vueSauvegardesEl) vueSauvegardesEl.hidden = vueSauvegardesEl !== vue;
   if (typeof majMenuAction === "function") { fermerMenuAction(false); majMenuAction(); }
   if (!garderInfo) document.getElementById("info-acces").hidden = true;
   window.scrollTo(0, 0);
@@ -5623,6 +5694,7 @@ function majBandeau() {
   document.getElementById("user-bar").hidden = !utilisateur;
   document.getElementById("btn-changer-activite").hidden = !(utilisateur && (estResponsable() || activitesDe(utilisateur).length > 1));
   document.getElementById("btn-gerer").hidden = !estResponsable();
+  document.getElementById("btn-sauvegardes").hidden = !estAdmin(); // V6 : Administrateur uniquement
   if (utilisateur) {
     document.getElementById("user-nom").textContent = utilisateur.nom;
     document.getElementById("user-role").textContent = roleDe(utilisateur);
@@ -5641,6 +5713,8 @@ function majMenuAction() {
   /* V6 : Journal des vérifications (Administrateur et Responsable matériel ; jamais pour un Équipier) */
   document.getElementById("btn-journal").hidden = !estResponsable() ||
     (!document.getElementById("vue-journal").hidden && document.getElementById("journal-zone-detail").hidden);
+  /* V6 : Sauvegardes quotidiennes (Administrateur uniquement ; jamais pour un Responsable matériel ou un Équipier) */
+  document.getElementById("btn-sauvegardes").hidden = !estAdmin() || !document.getElementById("vue-sauvegardes").hidden;
 }
 function itemsMenuAction() { return [...menuAction.querySelectorAll("button")].filter(b => !b.hidden); }
 function fermerMenuAction(rendreFocus) {
@@ -8509,6 +8583,7 @@ function envoyerVersSupabase() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     if (!syncRelancer) marquerSyncEnAttente(false);
     majIndicateurSync("ok");
+    verifierSauvegardeDuJour(); // V6 : sauvegarde quotidienne automatique
     return true;
   }).catch(err => {
     majIndicateurSync(estHorsLigne() ? "attente" : "erreur", estHorsLigne() ? null :
@@ -8559,6 +8634,7 @@ function rafraichirApresSync() {
   else if (!vueLot.hidden) { if (lotOuvert) rendreChecklist(lotOuvert); else { rendreListe(); montrer(vueListe); } }
   else if (!vueTous.hidden) rendreTousQR();
   else if (!document.getElementById("vue-journal").hidden) rafraichirJournal();
+  else if (!document.getElementById("vue-sauvegardes").hidden) { if (!estAdmin()) retourDepuisSauvegardes(); else rendreSauvegardes(); } // V6
 }
 /* Lecture de la ligne 'principal' : au chargement, après connexion et au retour du réseau */
 function chargerDepuisSupabase() {
@@ -8585,6 +8661,7 @@ function chargerDepuisSupabase() {
     }
     if (empreinte(contenu) !== empreinte(etatPartage())) appliquerEtatDistant(contenu);
     majIndicateurSync("ok");
+    verifierSauvegardeDuJour(); // V6 : sauvegarde quotidienne automatique
   }).catch(err => {
     syncPret = true;
     majIndicateurSync(estHorsLigne() || syncEnAttente() ? "attente" : "erreur",
@@ -8602,6 +8679,435 @@ function surChangementReseauSync() {
   if (hors) { if (syncEnAttente()) majIndicateurSync("attente"); return; }
   if (avant) { if (syncEnAttente()) envoyerVersSupabase(); else chargerDepuisSupabase(); }
 }
+
+/* ===== V6 : Sauvegardes automatiques et manuelles, restauration (Administrateur uniquement) =====
+   Les sauvegardes sont rangées à part, dans une ligne dédiée de la même table Supabase :
+   etat_application, id = 'sauvegardes_quotidiennes'. Restaurer la ligne 'principal' n'efface donc jamais cet historique.
+   contenu = { format, sauvegardes: [{ id, jour (AAAA-MM-JJ), date (ISO), type ("auto" | "manuelle"), libelle, par, resume, etat }],
+               avantRestauration: { date, par, depuis: { id, date, type }, resume, etat, annuleeLe?, annuleePar? } | null }
+   « etat » est une copie complète de etatPartage() : activités, lots (sous-lots, articles, stocks, historique), comptes, e-mail. */
+var SAUVEGARDES_LIGNE = "sauvegardes_quotidiennes";
+var SAUVEGARDES_FORMAT = "controle-materiel-secours-sauvegardes-v1";
+var SAUVEGARDES_AUTO_MAX = 14;           // sauvegardes automatiques conservées
+var SAUVEGARDES_MANUELLES_MAX = 10;      // sauvegardes manuelles conservées
+var sauvegardeJourVerifie = "";          // jour (AAAA-MM-JJ) pour lequel la sauvegarde automatique existe déjà
+var sauvegardeVerifEnCours = false;
+var sauvegardeDernierEchec = 0;          // évite de réessayer à chaque modification si la ligne est refusée
+var sauvegardeOperationEnCours = false;  // création manuelle, restauration ou annulation en cours
+var sauvegardesCache = null;             // dernier contenu lu (affichage de la page)
+var sauvegardeChoisie = null;            // id de la sauvegarde dont l'avertissement est ouvert
+var sauvegardeASupprimer = null;         // id de la sauvegarde manuelle dont la confirmation de suppression est ouverte
+var sauvegardeConfirmAnnulation = false; // confirmation « Annuler la dernière restauration » ouverte
+var retourSauvegardesVersActivites = false;
+
+function jourLocal(d) {
+  d = d || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function copieProfonde(o) { return JSON.parse(JSON.stringify(o)); }
+function etatValide(e) { return !!(e && typeof e === "object" && Array.isArray(e.lots)); }
+function resumeEtat(e) {
+  return { activites: Array.isArray(e.activites) ? e.activites.length : 0, lots: Array.isArray(e.lots) ? e.lots.length : 0,
+           comptes: Array.isArray(e.comptes) ? e.comptes.length : 0 };
+}
+function texteResume(r) {
+  r = r || {};
+  const n = (x, un, plusieurs) => (+x || 0) + " " + ((+x || 0) > 1 ? plusieurs : un);
+  return n(r.activites, "activité", "activités") + " · " + n(r.lots, "lot", "lots") + " · " + n(r.comptes, "compte", "comptes");
+}
+function dateSauvegarde(iso) { const d = new Date(iso); return isNaN(d.getTime()) ? null : d; }
+function quandSauvegarde(iso) {
+  const d = dateSauvegarde(iso);
+  return d ? "le " + dateCourte(d) + " à " + heureCourte(d) : "à une date inconnue";
+}
+function contenuSauvegardesVide() { return { format: SAUVEGARDES_FORMAT, sauvegardes: [], avantRestauration: null }; }
+function normaliserContenuSauvegardes(c) {
+  const o = contenuSauvegardesVide();
+  if (c && typeof c === "object") {
+    if (Array.isArray(c.sauvegardes)) o.sauvegardes = c.sauvegardes.filter(s => s && typeof s.jour === "string" && dateSauvegarde(s.date) && etatValide(s.etat));
+    if (c.avantRestauration && etatValide(c.avantRestauration.etat)) o.avantRestauration = c.avantRestauration;
+  }
+  return o;
+}
+/* Du plus récent au plus ancien, en ne gardant que les 14 dernières automatiques et les 10 dernières manuelles */
+function garderSauvegardes(liste) {
+  const triee = liste.slice().sort((a, b) => dateSauvegarde(b.date) - dateSauvegarde(a.date));
+  const auto = triee.filter(s => s.type !== "manuelle").slice(0, SAUVEGARDES_AUTO_MAX);
+  const manuelles = triee.filter(s => s.type === "manuelle").slice(0, SAUVEGARDES_MANUELLES_MAX);
+  return triee.filter(s => auto.includes(s) || manuelles.includes(s));
+}
+function typeSauvegarde(s) { return s && s.type === "manuelle" ? "Manuelle" : "Automatique"; }
+function nouvelleSauvegarde(type, libelle) {
+  const etat = copieProfonde(etatPartage());
+  const maintenant = new Date();
+  etat.majLe = maintenant.toISOString();
+  return { id: "sv-" + maintenant.getTime().toString(36) + Math.random().toString(36).slice(2, 6), jour: jourLocal(maintenant),
+           date: maintenant.toISOString(), type, libelle: String(libelle || "").trim().slice(0, 120), par: utilisateur ? utilisateur.nom : "", resume: resumeEtat(etat), etat };
+}
+function lireSauvegardes() {
+  return fetch(SUPABASE_URL + "/rest/v1/" + SUPABASE_TABLE + "?id=eq." + encodeURIComponent(SAUVEGARDES_LIGNE) + "&select=contenu", {
+    headers: enTetesSupabase({ Accept: "application/json" }), cache: "no-store"
+  }).then(r => {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(lignes => normaliserContenuSauvegardes(Array.isArray(lignes) && lignes[0] && lignes[0].contenu));
+}
+function ecrireSauvegardes(contenu) {
+  contenu.format = SAUVEGARDES_FORMAT;
+  contenu.sauvegardes = garderSauvegardes(contenu.sauvegardes);
+  contenu.majLe = new Date().toISOString();
+  return fetch(SUPABASE_URL + "/rest/v1/" + SUPABASE_TABLE + "?on_conflict=id", {
+    method: "POST",
+    headers: enTetesSupabase({ Prefer: "resolution=merge-duplicates,return=minimal" }),
+    body: JSON.stringify({ id: SAUVEGARDES_LIGNE, contenu })
+  }).then(r => {
+    if (!r.ok) throw new Error("HTTP " + r.status + (r.status === 401 || r.status === 403 ? " : ligne « " + SAUVEGARDES_LIGNE + " » non autorisée dans Supabase" : ""));
+    return contenu;
+  });
+}
+
+/* Sauvegarde automatique : appelée après chaque lecture ou envoi réussi vers Supabase (donc au chargement de
+   l'application et lors des synchronisations). Une seule par jour, quel que soit l'appareil ou le compte. */
+function verifierSauvegardeDuJour() {
+  const jour = jourLocal();
+  if (sauvegardeJourVerifie === jour || sauvegardeVerifEnCours || sauvegardeOperationEnCours) return Promise.resolve(false);
+  if (!syncPret || syncApplication || estHorsLigne() || syncEnAttente()) return Promise.resolve(false);
+  if (sauvegardeDernierEchec && Date.now() - sauvegardeDernierEchec < 60000) return Promise.resolve(false);
+  sauvegardeVerifEnCours = true;
+  return lireSauvegardes().then(contenu => {
+    if (contenu.sauvegardes.some(s => s.jour === jour && s.type !== "manuelle")) {
+      sauvegardeJourVerifie = jour;
+      return false;
+    }
+    contenu.sauvegardes.push(nouvelleSauvegarde("auto"));
+    return ecrireSauvegardes(contenu).then(c => {
+      sauvegardeJourVerifie = jour;
+      sauvegardesCache = c;
+      if (!document.getElementById("vue-sauvegardes").hidden) rendreSauvegardes();
+      return true;
+    });
+  }).catch(() => { sauvegardeDernierEchec = Date.now(); return false; })
+    .finally(() => { sauvegardeVerifEnCours = false; });
+}
+
+/* Attend la fin d'un envoi vers 'principal' déjà en cours (10 s au plus) */
+function attendreFinEnvoi() {
+  return new Promise(resolve => {
+    const debut = Date.now();
+    (function attendre() { if (!syncEnCours || Date.now() - debut > 10000) resolve(); else setTimeout(attendre, 100); })();
+  });
+}
+/* Met l'appareil à jour avant une opération : envoie les modifications en attente, sinon relit 'principal' */
+function mettreAJourAvantOperation() {
+  return attendreFinEnvoi().then(() => chargerDepuisSupabase()).then(() => attendreFinEnvoi());
+}
+/* Remplace toutes les données par un état sauvegardé, puis l'envoie dans Supabase ('principal').
+   Le compte Administrateur protégé (protege: true) est toujours gardé, avec son nom et son code PIN actuels. */
+function appliquerEtatSauvegarde(etat) {
+  const e = copieProfonde(etat);
+  const protegeActuel = COMPTES.find(c => c.protege) || COMPTES.find(c => c.id === ID_ADMIN_PROTEGE);
+  if (protegeActuel && Array.isArray(e.comptes)) {
+    const p = e.comptes.find(c => c && c.protege) || e.comptes.find(c => c && c.id === ID_ADMIN_PROTEGE);
+    if (p) {
+      p.nom = protegeActuel.nom; p.pin = protegeActuel.pin;
+      p.admin = true; p.responsable = true; p.protege = true;
+    } else {
+      e.comptes.unshift(Object.assign({}, protegeActuel, { activites: (protegeActuel.activites || []).slice() }));
+    }
+  }
+  appliquerEtatDistant(e); // remplace activités, lots, comptes, e-mail ; assurerAdminProtege() ; enregistre sur l'appareil
+  if (assurerAdminProtege()) sauverComptes();
+  if (activiteCourante && !ACTIVITES.some(a => a.id === activiteCourante)) {
+    activiteCourante = null;
+    try { sessionStorage.removeItem(CLE_ACTIVITE); } catch (err) {}
+  }
+  if (utilisateur) {
+    const moi = COMPTES.find(x => x.id === utilisateur.id);
+    if (moi) utilisateur = moi;
+  }
+  majBandeau();
+  marquerSyncEnAttente(true);
+  return attendreFinEnvoi().then(() => envoyerVersSupabase());
+}
+
+/* ----- Page « Sauvegardes » ----- */
+const vueSauvegardes = document.getElementById("vue-sauvegardes");
+const sauvMsg = document.getElementById("sauv-msg");
+const sauvMsgManuelle = document.getElementById("sauv-msg-manuelle");
+function direSauvegardeManuelle(type, texte) {
+  sauvMsgManuelle.className = "msg" + (type === "ok" ? " ok" : type === "err" ? " err" : " info");
+  sauvMsgManuelle.textContent = texte;
+  sauvMsgManuelle.hidden = false;
+  sauvMsg.hidden = true;
+}
+function direSauvegarde(type, texte) {
+  sauvMsgManuelle.hidden = true;
+  sauvMsg.className = "msg" + (type === "ok" ? " ok" : type === "err" ? " err" : " info");
+  sauvMsg.textContent = texte;
+  sauvMsg.hidden = false;
+}
+function retourDepuisSauvegardes() {
+  sauvegardeChoisie = null;
+  sauvegardeASupprimer = null;
+  sauvegardeConfirmAnnulation = false;
+  if (retourSauvegardesVersActivites || !activiteCourante || !utilisateur) { if (utilisateur) afficherActivites(); else afficherConnexion(); }
+  else { rendreListe(); montrer(vueListe); }
+}
+document.getElementById("retour-sauvegardes-haut").addEventListener("click", retourDepuisSauvegardes);
+
+function rendreBandeauRestauration() {
+  const bandeau = document.getElementById("sauv-bandeau");
+  const av = sauvegardesCache && sauvegardesCache.avantRestauration;
+  if (!av || av.annuleeLe) { bandeau.hidden = true; bandeau.innerHTML = ""; return; }
+  const depuis = av.depuis ? typeSauvegarde(av.depuis).toLowerCase() + " du " + quandSauvegarde(av.depuis.date).replace(/^le /, "") + (av.depuis.libelle ? " « " + av.depuis.libelle + " »" : "") : "";
+  bandeau.innerHTML = `
+    <p>Dernière restauration : effectuée ${echapper(quandSauvegarde(av.date))}${av.par ? " par " + echapper(av.par) : ""}${depuis ? " (sauvegarde " + echapper(depuis) + ")" : ""}.
+    L'état d'avant cette restauration (${echapper(texteResume(av.resume))}) a été conservé.</p>
+    <button class="btn danger" type="button" data-sauv="annuler">Annuler la dernière restauration (revenir à l'état d'avant)</button>
+    <div class="sauv-confirm" ${sauvegardeConfirmAnnulation ? "" : "hidden"}>
+      <p>Revenir à l'état enregistré ${echapper(quandSauvegarde(av.date))}, juste avant la restauration ? Toutes les données actuelles seront remplacées pour tous les utilisateurs.</p>
+      <div class="actions">
+        <button class="btn danger" type="button" data-sauv="annuler-oui">Oui, revenir à l'état d'avant</button>
+        <button class="btn secondary" type="button" data-sauv="annuler-non">Non</button>
+      </div>
+    </div>`;
+  bandeau.hidden = false;
+}
+function rendreListeSauvegardes() {
+  const ul = document.getElementById("sauv-liste");
+  const liste = sauvegardesCache ? garderSauvegardes(sauvegardesCache.sauvegardes) : [];
+  document.getElementById("sauv-vide").hidden = !sauvegardesCache || liste.length > 0;
+  ul.innerHTML = liste.map(s => {
+    const d = dateSauvegarde(s.date);
+    const choisie = s.id === sauvegardeChoisie;
+    const aSupprimer = s.id === sauvegardeASupprimer;
+    const manuelle = s.type === "manuelle";
+    const type = typeSauvegarde(s);
+    const resume = texteResume(s.resume || resumeEtat(s.etat));
+    return `<li class="sauv-ligne${manuelle ? " manuelle" : ""}${choisie || aSupprimer ? " choisie" : ""}" data-id="${echapper(s.id)}">
+      <span class="sauv-quand"><span class="sauv-date">${echapper(dateCourte(d))}</span><span class="sauv-heure">${echapper(heureCourte(d))}</span></span>
+      <span class="sauv-infos">
+        <span class="sauv-type"><span class="chip${manuelle ? " manuelle" : ""}">${type}</span>${s.libelle ? `<span class="sauv-libelle">${echapper(s.libelle)}</span>` : ""}${s.par ? `<span class="sauv-resume">par ${echapper(s.par)}</span>` : ""}</span>
+        <span class="sauv-resume">${echapper(resume)}</span>
+      </span>
+      <span class="sauv-boutons">
+        <button class="btn secondary" type="button" data-sauv="restaurer" data-id="${echapper(s.id)}" aria-expanded="${choisie}">Restaurer</button>
+        ${manuelle ? `<button class="btn secondary" type="button" data-sauv="supprimer" data-id="${echapper(s.id)}" aria-expanded="${aSupprimer}">Supprimer</button>` : ""}
+      </span>
+      ${choisie ? `<div class="sauv-alerte" role="alertdialog" aria-labelledby="sauv-alerte-titre" aria-describedby="sauv-alerte-texte">
+        <h3 id="sauv-alerte-titre">⚠ Restaurer la sauvegarde ${type.toLowerCase()} du ${echapper(dateCourte(d))} à ${echapper(heureCourte(d))} ?</h3>
+        <ul id="sauv-alerte-texte">
+          <li>Sauvegarde choisie : <strong>${type}</strong>, <strong>${echapper(dateCourte(d))} à ${echapper(heureCourte(d))}</strong>${s.libelle ? ", « " + echapper(s.libelle) + " »" : ""} (${echapper(resume)}).</li>
+          <li><strong>Cette action va remplacer toutes les données actuelles</strong> (matériel, stocks, comptes et historique des vérifications) <strong>pour TOUS les utilisateurs connectés</strong>.</li>
+          <li>Une copie de sécurité de l'état actuel sera conservée (« État avant la dernière restauration ») pour pouvoir annuler l'opération si besoin.</li>
+          <li>Le compte Administrateur protégé reste présent, avec son nom et son code PIN actuels.</li>
+        </ul>
+        <div class="actions">
+          <button class="btn danger" type="button" data-sauv="restaurer-oui" data-id="${echapper(s.id)}">Oui, restaurer cette sauvegarde</button>
+          <button class="btn secondary" type="button" data-sauv="restaurer-non">Annuler</button>
+        </div>
+      </div>` : ""}
+      ${aSupprimer ? `<div class="sauv-alerte suppr" role="alertdialog" aria-label="Supprimer la sauvegarde manuelle">
+        <h3>Supprimer définitivement la sauvegarde manuelle du ${echapper(dateCourte(d))} à ${echapper(heureCourte(d))}${s.libelle ? " « " + echapper(s.libelle) + " »" : ""} ?</h3>
+        <ul><li>Les données actuelles ne changent pas : seule cette copie est effacée de la liste des sauvegardes.</li></ul>
+        <div class="actions">
+          <button class="btn danger" type="button" data-sauv="supprimer-oui" data-id="${echapper(s.id)}">Oui, supprimer cette sauvegarde</button>
+          <button class="btn secondary" type="button" data-sauv="supprimer-non">Annuler</button>
+        </div>
+      </div>` : ""}
+    </li>`;
+  }).join("");
+}
+function rendreSauvegardes() {
+  if (!estAdmin()) return;
+  rendreBandeauRestauration();
+  rendreListeSauvegardes();
+  document.getElementById("sauv-creer").disabled = sauvegardeOperationEnCours;
+}
+function chargerPageSauvegardes() {
+  const chargement = document.getElementById("sauv-chargement");
+  if (estHorsLigne()) {
+    chargement.hidden = true;
+    direSauvegarde("err", "Hors-ligne : les sauvegardes sont enregistrées dans la base partagée. Reviens sur cette page dès le retour du réseau.");
+    rendreSauvegardes();
+    return Promise.resolve();
+  }
+  chargement.hidden = false;
+  return lireSauvegardes().then(c => { sauvegardesCache = c; })
+    .catch(err => direSauvegarde("err", "Impossible de lire les sauvegardes (" + (err && err.message || "réseau") + "). Vérifie que la ligne « " + SAUVEGARDES_LIGNE + " » est autorisée dans Supabase."))
+    .finally(() => { chargement.hidden = true; rendreSauvegardes(); });
+}
+
+document.getElementById("btn-sauvegardes").addEventListener("click", () => {
+  if (!estAdmin()) return; // réservé à l'Administrateur
+  if (vueSauvegardes.hidden) {
+    retourSauvegardesVersActivites = !vueActivites.hidden || !activiteCourante;
+    document.getElementById("retour-sauvegardes-haut").textContent = retourSauvegardesVersActivites ? "← Retour aux activités" : "← Retour à la liste des lots";
+  }
+  fermerOverlay();
+  try { if (location.search) history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+  sauvegardeChoisie = null;
+  sauvegardeASupprimer = null;
+  sauvegardeConfirmAnnulation = false;
+  sauvMsg.hidden = true;
+  sauvMsgManuelle.hidden = true;
+  rendreSauvegardes();
+  montrer(vueSauvegardes);
+  chargerPageSauvegardes();
+});
+
+/* Encadré « Créer une sauvegarde manuelle » : bouton « Sauvegarder maintenant » (n'écrase jamais la sauvegarde automatique du jour) */
+function creerSauvegardeManuelle() {
+  if (!estAdmin() || sauvegardeOperationEnCours) return;
+  if (estHorsLigne()) { direSauvegardeManuelle("err", "Hors-ligne : impossible de créer une sauvegarde partagée pour le moment."); return; }
+  const champ = document.getElementById("sauv-libelle");
+  const libelle = champ.value.trim();
+  sauvegardeOperationEnCours = true;
+  rendreSauvegardes();
+  direSauvegardeManuelle("info", "Sauvegarde en cours…");
+  mettreAJourAvantOperation()
+    .then(() => lireSauvegardes())
+    .then(contenu => {
+      const s = nouvelleSauvegarde("manuelle", libelle);
+      contenu.sauvegardes.push(s);
+      return ecrireSauvegardes(contenu).then(c => { sauvegardesCache = c; return s; });
+    })
+    .then(s => {
+      champ.value = "";
+      direSauvegardeManuelle("ok", "✓ Sauvegarde manuelle enregistrée " + quandSauvegarde(s.date) + (s.libelle ? " (« " + s.libelle + " »)" : "") + " : " + texteResume(s.resume) + ".");
+    })
+    .catch(err => direSauvegardeManuelle("err", "Sauvegarde impossible (" + (err && err.message || "réseau") + "). Aucune donnée n'a été modifiée."))
+    .finally(() => { sauvegardeOperationEnCours = false; rendreSauvegardes(); });
+}
+document.getElementById("sauv-creer").addEventListener("click", creerSauvegardeManuelle);
+document.getElementById("sauv-libelle").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); creerSauvegardeManuelle(); } });
+
+/* Suppression d'une sauvegarde manuelle (après confirmation) ; les sauvegardes automatiques ne se suppriment pas à la main */
+function supprimerSauvegardeManuelle(id) {
+  if (!estAdmin() || sauvegardeOperationEnCours) return;
+  if (estHorsLigne()) { direSauvegarde("err", "Hors-ligne : impossible de supprimer une sauvegarde pour le moment."); return; }
+  sauvegardeOperationEnCours = true;
+  direSauvegarde("info", "Suppression en cours…");
+  lireSauvegardes()
+    .then(contenu => {
+      const s = contenu.sauvegardes.find(x => x.id === id);
+      if (!s || s.type !== "manuelle") throw new Error("seule une sauvegarde manuelle peut être supprimée");
+      contenu.sauvegardes = contenu.sauvegardes.filter(x => x.id !== id);
+      return ecrireSauvegardes(contenu).then(c => { sauvegardesCache = c; return s; });
+    })
+    .then(s => { sauvegardeASupprimer = null; direSauvegarde("ok", "Sauvegarde manuelle du " + quandSauvegarde(s.date).replace(/^le /, "") + " supprimée."); })
+    .catch(err => direSauvegarde("err", "Suppression impossible (" + (err && err.message || "réseau") + ")."))
+    .finally(() => { sauvegardeOperationEnCours = false; rendreSauvegardes(); });
+}
+
+/* Restauration : la copie de l'état actuel est d'abord enregistrée ; si elle échoue, rien n'est restauré */
+function restaurerSauvegarde(id) {
+  if (!estAdmin() || sauvegardeOperationEnCours) return;
+  if (estHorsLigne()) { direSauvegarde("err", "Hors-ligne : la restauration demande une connexion Internet. Aucune donnée n'a été modifiée."); return; }
+  sauvegardeOperationEnCours = true;
+  direSauvegarde("info", "Restauration en cours… ne ferme pas la page.");
+  let choisie = null;
+  mettreAJourAvantOperation()
+    .then(() => lireSauvegardes())
+    .then(contenu => {
+      choisie = contenu.sauvegardes.find(s => s.id === id);
+      if (!choisie) throw new Error("cette sauvegarde n'existe plus");
+      const etatActuel = copieProfonde(etatPartage());
+      etatActuel.majLe = new Date().toISOString();
+      contenu.avantRestauration = {
+        date: new Date().toISOString(), par: utilisateur ? utilisateur.nom : "",
+        depuis: { id: choisie.id, date: choisie.date, type: choisie.type, libelle: choisie.libelle || "" },
+        resume: resumeEtat(etatActuel), etat: etatActuel
+      };
+      return ecrireSauvegardes(contenu); // copie de sécurité enregistrée AVANT de toucher aux données
+    })
+    .then(contenu => {
+      sauvegardesCache = contenu;
+      sauvegardeChoisie = null;
+      sauvegardeConfirmAnnulation = false;
+      return appliquerEtatSauvegarde(choisie.etat);
+    })
+    .then(envoye => {
+      direSauvegarde(envoye ? "ok" : "err", envoye
+        ? "Sauvegarde " + typeSauvegarde(choisie).toLowerCase() + " du " + quandSauvegarde(choisie.date).replace(/^le /, "") + " restaurée et synchronisée pour tous les utilisateurs."
+        : "Sauvegarde restaurée sur cet appareil. L'envoi vers la base partagée sera refait automatiquement dès que possible.");
+    })
+    .catch(err => direSauvegarde("err", "Restauration annulée (" + (err && err.message || "réseau") + "). Aucune donnée n'a été modifiée."))
+    .finally(() => { sauvegardeOperationEnCours = false; rendreSauvegardes(); window.scrollTo(0, 0); });
+}
+
+/* Annulation de la dernière restauration : rétablit l'état enregistré juste avant */
+function annulerDerniereRestauration() {
+  if (!estAdmin() || sauvegardeOperationEnCours) return;
+  if (estHorsLigne()) { direSauvegarde("err", "Hors-ligne : l'annulation demande une connexion Internet. Aucune donnée n'a été modifiée."); return; }
+  sauvegardeOperationEnCours = true;
+  direSauvegarde("info", "Retour à l'état d'avant la restauration…");
+  let av = null;
+  attendreFinEnvoi()
+    .then(() => lireSauvegardes())
+    .then(contenu => {
+      av = contenu.avantRestauration;
+      if (!av || av.annuleeLe) { sauvegardesCache = contenu; throw new Error("aucune restauration à annuler"); }
+      return appliquerEtatSauvegarde(av.etat).then(envoye => {
+        av.annuleeLe = new Date().toISOString();
+        av.annuleePar = utilisateur ? utilisateur.nom : "";
+        return ecrireSauvegardes(contenu).then(c => { sauvegardesCache = c; return envoye; });
+      });
+    })
+    .then(envoye => {
+      sauvegardeConfirmAnnulation = false;
+      direSauvegarde(envoye ? "ok" : "err", envoye
+        ? "Restauration annulée : l'état du " + quandSauvegarde(av.date).replace(/^le /, "") + " est rétabli et synchronisé pour tous les utilisateurs."
+        : "État d'avant rétabli sur cet appareil. L'envoi vers la base partagée sera refait automatiquement dès que possible.");
+    })
+    .catch(err => direSauvegarde("err", "Annulation impossible (" + (err && err.message || "réseau") + ")."))
+    .finally(() => { sauvegardeOperationEnCours = false; rendreSauvegardes(); window.scrollTo(0, 0); });
+}
+
+vueSauvegardes.addEventListener("click", e => {
+  const b = e.target.closest("button[data-sauv]");
+  if (!b || !estAdmin()) return;
+  const action = b.dataset.sauv;
+  if (action === "restaurer") {
+    sauvegardeChoisie = sauvegardeChoisie === b.dataset.id ? null : b.dataset.id; // n'agit jamais directement : ouvre l'avertissement
+    sauvegardeASupprimer = null;
+    rendreListeSauvegardes();
+    const oui = vueSauvegardes.querySelector('[data-sauv="restaurer-oui"]');
+    if (oui) { oui.closest(".sauv-alerte").scrollIntoView({ block: "nearest", behavior: "smooth" }); oui.focus({ preventScroll: true }); }
+  } else if (action === "restaurer-non") {
+    const id = sauvegardeChoisie;
+    sauvegardeChoisie = null;
+    rendreListeSauvegardes();
+    const r = id && vueSauvegardes.querySelector('[data-sauv="restaurer"][data-id="' + id + '"]');
+    if (r) r.focus();
+  } else if (action === "supprimer") {
+    sauvegardeASupprimer = sauvegardeASupprimer === b.dataset.id ? null : b.dataset.id; // confirmation obligatoire
+    sauvegardeChoisie = null;
+    rendreListeSauvegardes();
+    const oui = vueSauvegardes.querySelector('[data-sauv="supprimer-oui"]');
+    if (oui) { oui.closest(".sauv-alerte").scrollIntoView({ block: "nearest", behavior: "smooth" }); oui.focus({ preventScroll: true }); }
+  } else if (action === "supprimer-non") {
+    const id = sauvegardeASupprimer;
+    sauvegardeASupprimer = null;
+    rendreListeSauvegardes();
+    const r = id && vueSauvegardes.querySelector('[data-sauv="supprimer"][data-id="' + id + '"]');
+    if (r) r.focus();
+  } else if (action === "supprimer-oui") {
+    supprimerSauvegardeManuelle(b.dataset.id);
+  } else if (action === "restaurer-oui") {
+    restaurerSauvegarde(b.dataset.id);
+  } else if (action === "annuler") {
+    sauvegardeConfirmAnnulation = !sauvegardeConfirmAnnulation;
+    rendreBandeauRestauration();
+    const oui = vueSauvegardes.querySelector('[data-sauv="annuler-oui"]');
+    if (oui && sauvegardeConfirmAnnulation) oui.focus();
+  } else if (action === "annuler-non") {
+    sauvegardeConfirmAnnulation = false;
+    rendreBandeauRestauration();
+  } else if (action === "annuler-oui") {
+    annulerDerniereRestauration();
+  }
+});
 
 /* ----- Démarrage ----- */
 (function () {
