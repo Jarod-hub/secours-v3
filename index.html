@@ -21,7 +21,7 @@
     var base = location.origin + location.pathname;
     var m = {
       name: "Contrôle Matériel Secours", short_name: "Contrôle Secours",
-      description: "Contrôle du matériel de secours (démonstration, données fictives).",
+      description: "Contrôle du matériel de secours.",
       lang: "fr", start_url: base, scope: base.replace(/[^/]*$/, ""), id: base,
       display: "standalone", orientation: "portrait", background_color: "#f5f7fb", theme_color: "#0f2a52",
       icons: [
@@ -301,12 +301,8 @@ input[type="text"], input[type="email"] { width: 100%; box-sizing: border-box; }
 .lien-reset { font: inherit; font-size: .82rem; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
 .lien-reset:hover { color: var(--red); }
 .lien-reset:focus-visible { outline: 3px solid var(--focus); }
-.confirm-reset { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
-.confirm-reset p { margin: 0; font-size: .92rem; }
-.confirm-reset .actions { justify-content: center; }
 .btn.danger { background: var(--red); }
 .btn.danger:hover { background: var(--navy); }
-.reset-ok { margin: 0; font-size: .88rem; font-weight: 600; color: var(--ok-fg); }
 
 /* V2 : comptes et rôles */
 .topbar .wrap { flex-wrap: wrap; }
@@ -372,6 +368,11 @@ input[type="text"], input[type="email"] { width: 100%; box-sizing: border-box; }
 .connexion-panel form { display: flex; flex-direction: column; gap: 16px; }
 .connexion-champ { display: flex; flex-direction: column; }
 .connexion-champ input { width: 100%; box-sizing: border-box; font-size: 1.05rem; }
+/* V6 : menu déroulant des noms sur la page de connexion (lisible sur téléphone : 16 px minimum, pas de zoom iOS) */
+.connexion-champ select { width: 100%; box-sizing: border-box; font-size: max(1.05rem, 16px); min-height: 44px; padding: 9px 10px; cursor: pointer; }
+.connexion-champ select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.connexion-champ select.login-vide { color: var(--muted, #6b7280); }
+.connexion-champ select option { color: var(--ink); }
 .connexion-panel .pin-input { width: 100% !important; text-align: left; }
 .connexion-btn { width: 100%; font-size: 1.05rem; padding: 12px 16px; }
 .connexion-panel .msg { margin: 0; }
@@ -842,13 +843,16 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
     <section id="vue-connexion" hidden>
       <p class="eyebrow">Connexion</p>
       <h2>Qui fait le contrôle ?</h2>
-      <p class="lead">Saisis ton nom d'utilisateur et ton code PIN à 4 chiffres.</p>
+      <p class="lead">Choisis ton nom dans la liste, puis saisis ton code PIN à 4 chiffres.</p>
       <!-- V6 : formulaire de connexion (nom d'utilisateur + code PIN), plus de tuiles de comptes -->
       <div class="panel pin-panel connexion-panel" id="pin-panel">
         <form id="form-pin" novalidate>
           <div class="connexion-champ">
             <label class="field-label" for="login-nom">Nom d'utilisateur</label>
-            <input type="text" id="login-nom" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Saisissez votre nom">
+            <!-- V6 : menu déroulant des noms (triés A → Z, rempli automatiquement par rendreListeConnexion) -->
+            <select id="login-nom" class="login-vide" autocomplete="off">
+              <option value="">-- Choisissez votre nom --</option>
+            </select>
           </div>
           <div class="connexion-champ">
             <label class="field-label" for="pin-saisie">Code PIN</label>
@@ -868,13 +872,13 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
         </div>
         <button class="btn-retour-haut" type="button" id="retour-users-haut">← Retour à la liste des lots</button>
       </div>
-      <p class="lead">Comptes fictifs de démonstration. Tu peux créer un compte, changer un code PIN ou supprimer un compte.</p>
+      <p class="lead">Gérez les comptes utilisateurs, leurs rôles, leurs codes PIN et leurs accès aux activités.</p>
       <ul class="users" id="liste-users"></ul>
       <div class="panel">
         <h3>Créer un utilisateur</h3>
         <form class="form-user" id="form-user" novalidate>
           <div>
-            <label class="field-label" for="user-nom-saisie">Nom et prénom (fictifs)</label>
+            <label class="field-label" for="user-nom-saisie">Nom et prénom</label>
             <input type="text" id="user-nom-saisie" placeholder="Ex. : Léa Fontaine" autocomplete="off">
           </div>
           <div>
@@ -1085,7 +1089,6 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
       <ul class="lots" id="lots"></ul>
       <div class="reset-zone">
         <div class="reset-row">
-          <button class="lien-reset" type="button" id="btn-reset">Réinitialiser les données de démo</button>
           <button class="lien-reset" type="button" id="btn-simuler-reseau">Simuler le hors-ligne / En ligne</button>
           <button class="lien-reset" type="button" id="btn-icone-iphone">Télécharger l'icône iPhone</button>
         </div>
@@ -1093,14 +1096,6 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
           <img id="icone-apercu-img" alt="Icône de l'application : gyrophare bleu sur fond bleu marine" width="128" height="128">
           <p id="icone-apercu-txt">Icône apple-touch-icon.png (512 × 512 px) téléchargée. Si le téléchargement n'a pas démarré, appuie longuement sur l'image (ou clic droit) pour l'enregistrer sous ce nom.</p>
         </div>
-        <div class="confirm-reset" id="confirm-reset" hidden>
-          <p>Effacer toutes tes modifications (cases, dates, remarques, articles, contrôles ajoutés et comptes créés) ? Les activités Police et Croix-Rouge et leurs 4 lots de départ sont restaurées (les activités créées sont supprimées) et seuls les comptes de base sont conservés, dont le compte Administrateur protégé (avec son code PIN actuel). Les autres comptes créés sont supprimés.</p>
-          <div class="actions">
-            <button class="btn danger" type="button" id="reset-oui">Oui, réinitialiser</button>
-            <button class="btn secondary" type="button" id="reset-non">Annuler</button>
-          </div>
-        </div>
-        <p class="reset-ok" id="reset-ok" role="status" hidden>Données de démo réinitialisées.</p>
       </div>
     </section>
 
@@ -1226,7 +1221,7 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
         <form id="form-valid" novalidate>
           <div class="valid-row">
             <div class="nom">
-              <label class="field-label" for="nom-equipier">Nom de l'équipier (fictif)</label>
+              <label class="field-label" for="nom-equipier">Nom de l'équipier</label>
               <input type="text" id="nom-equipier" placeholder="Ex. : Jérôme" autocomplete="off">
             </div>
             <div class="email">
@@ -1248,7 +1243,6 @@ body.glissement-en-cours { user-select: none; -webkit-user-select: none; cursor:
       <button class="btn" id="retour" type="button">← Retour à la liste des lots</button>
     </section>
 
-    <p class="note">Maquette de démonstration. Toutes les données sont fictives, y compris les liens encodés dans les QR codes.</p>
   </div>
 </main>
 
@@ -5594,33 +5588,6 @@ function retourEtiquette() {
 document.getElementById("retour-etiquette").addEventListener("click", retourEtiquette);
 document.getElementById("retour-etiquette-haut").addEventListener("click", retourEtiquette);
 
-/* Remise à zéro avec confirmation dans la page */
-const boxReset = document.getElementById("confirm-reset");
-const okReset = document.getElementById("reset-ok");
-document.getElementById("btn-reset").addEventListener("click", () => { okReset.hidden = true; boxReset.hidden = false; document.getElementById("reset-non").focus(); });
-document.getElementById("reset-non").addEventListener("click", () => { boxReset.hidden = true; });
-document.getElementById("reset-oui").addEventListener("click", () => {
-  try { localStorage.removeItem(CLE_SAUVEGARDE); localStorage.removeItem(CLE_ACTIVITES); } catch (e) {}
-  ACTIVITES = ACTIVITES_DEMO.map(a => Object.assign({}, a));
-  LOTS = importerLots(JSON.parse(ETAT_DEPART));
-  lotOuvert = null;
-  try { localStorage.removeItem(CLE_COMPTES); localStorage.removeItem(CLE_EMAIL); } catch (e) {}
-  emailInput.value = EMAIL_DEMO;
-  const proteges = COMPTES.filter(c => c.protege);
-  COMPTES = copieComptesDemo();
-  /* V4 : le compte Administrateur protégé garde son code PIN actuel */
-  proteges.forEach(p => { const i = COMPTES.findIndex(c => c.id === p.id); if (i >= 0) COMPTES[i] = p; else COMPTES.unshift(p); });
-  const encore = utilisateur && COMPTES.find(c => c.id === utilisateur.id);
-  boxReset.hidden = true;
-  if (!encore) { deconnecter(); return; }
-  utilisateur = encore;
-  if (!peutAcceder(utilisateur, activiteCourante)) definirActivite(activitesDe(utilisateur)[0]);
-  rendreActivites();
-  majBandeau();
-  rendreListe();
-  okReset.hidden = false;
-  planifierSync();
-});
 
 /* ===== V2.1 : comptes fictifs, codes PIN et rôles =====
    Simulation dans le navigateur uniquement : ce n'est pas une vraie sécurité. */
@@ -5750,10 +5717,12 @@ function chargerComptes() {
     if (assurerAdminProtege()) modif = true; // V4
     if (modif && localStorage.getItem(CLE_COMPTES)) sauverComptes();
   } catch (e) {}
+  rendreListeConnexion(); // V6 : menu déroulant de connexion rempli dès le chargement des comptes
 }
 function sauverComptes() {
   try { localStorage.setItem(CLE_COMPTES, JSON.stringify(COMPTES)); } catch (e) {}
   planifierSync();
+  rendreListeConnexion(); // V6 : le menu déroulant de connexion suit chaque changement de comptes
 }
 
 function majBandeau() {
@@ -5835,7 +5804,32 @@ function rendreComptesTuiles() {
   });
 }
 
-function rendreComptes() { /* V6 : aucun nom ni code n'est affiché sur la page de connexion */ }
+function rendreComptes() { /* V6 : seule la liste des noms (sans rôle ni code PIN) est affichée sur la page de connexion */ rendreListeConnexion(); }
+
+/* V6 : remplit le menu déroulant de connexion avec tous les comptes, triés A → Z (accents français gérés).
+   Appelée au chargement, à chaque enregistrement des comptes (création, modification, suppression,
+   synchronisation Supabase, restauration d'une sauvegarde) et à l'affichage de la page de connexion. */
+function rendreListeConnexion() {
+  const select = document.getElementById("login-nom");
+  if (!select) return;
+  const choixActuel = select.value;
+  const comptes = COMPTES.slice().sort((a, b) =>
+    String(a.nom).localeCompare(String(b.nom), "fr", { sensitivity: "base" }) ||
+    String(a.nom).localeCompare(String(b.nom), "fr"));
+  select.innerHTML = "";
+  const defaut = document.createElement("option");
+  defaut.value = "";
+  defaut.textContent = "-- Choisissez votre nom --";
+  select.appendChild(defaut);
+  comptes.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c.id;
+    opt.textContent = c.nom; // uniquement le nom : ni rôle, ni code PIN
+    select.appendChild(opt);
+  });
+  select.value = comptes.some(c => c.id === choixActuel) ? choixActuel : "";
+  select.classList.toggle("login-vide", !select.value);
+}
 
 /* V6 : nom d'utilisateur comparé sans tenir compte des majuscules ni des espaces au début / à la fin */
 function cleNom(nom) { return String(nom || "").trim().toLowerCase(); }
@@ -5855,20 +5849,34 @@ function demanderPin(c) {
 
 pinSaisie.addEventListener("input", () => { pinSaisie.value = pinSaisie.value.replace(/\D/g, "").slice(0, 4); pinErreur.hidden = true; });
 loginNom.addEventListener("input", () => { pinErreur.hidden = true; });
-/* V6 : connexion par nom d'utilisateur + code PIN (la touche Entrée valide le formulaire) */
+/* V6 : dès qu'un nom est choisi dans le menu déroulant, le curseur passe dans le champ « Code PIN » */
+loginNom.addEventListener("change", () => {
+  pinErreur.hidden = true;
+  loginNom.classList.toggle("login-vide", !loginNom.value);
+  if (loginNom.value) { pinSaisie.value = ""; pinSaisie.focus(); }
+});
+/* V6 : connexion par nom choisi dans le menu déroulant + code PIN (la touche Entrée valide le formulaire) */
 document.getElementById("form-pin").addEventListener("submit", e => {
   e.preventDefault();
-  const cle = cleNom(loginNom.value);
+  const choisi = loginNom.value ? COMPTES.find(c => c.id === loginNom.value) : null;
+  if (!choisi) {
+    rendreListeConnexion();
+    pinErreur.textContent = "Veuillez sélectionner votre nom d'utilisateur.";
+    pinErreur.hidden = false;
+    loginNom.focus();
+    return;
+  }
   const pin = pinSaisie.value;
-  const compte = cle && pinValide(pin) ? COMPTES.find(c => cleNom(c.nom) === cle && c.pin === pin) : null;
+  const compte = pinValide(pin) && choisi.pin === pin ? choisi : null;
   if (!compte) {
-    pinErreur.textContent = "Nom d'utilisateur ou code PIN incorrect.";
+    pinErreur.textContent = "Code PIN incorrect.";
     pinErreur.hidden = false;
     pinSaisie.value = "";
     pinSaisie.focus();
     return;
   }
   loginNom.value = "";
+  loginNom.classList.add("login-vide");
   pinSaisie.value = "";
   pinErreur.hidden = true;
   compteChoisi = compte;
@@ -7552,7 +7560,6 @@ document.getElementById("form-lot").addEventListener("submit", e => {
   LOTS.push({ id, code, activite: act.id, nom, type: TYPES_LOT[icone] || "Autre", icone, couleur: paletteLot ? paletteLot.valeur() : "", sousLots: [], articles: [], historique: [] });
   sauver();
   rendreListe();
-  okReset.hidden = true;
   infoCreation(nom, code);
 });
 function infoCreation(nom, code) {
